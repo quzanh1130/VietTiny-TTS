@@ -39,3 +39,13 @@ runs/
 # Local data
 /datasets/
 .local/
+
+# Released model: only the smallest file lives in the repo, the rest goes to Hugging Face
+/models/viettiny/*
+!/models/viettiny/viettiny_int8_min.onnx
+!/models/viettiny/vocab.json
+!/models/viettiny/voices/
+!/models/viettiny/voices/*.bin
+
+# Local tools
+/.playwright-mcp/

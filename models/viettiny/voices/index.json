@@ -1,0 +1,50 @@
+{
+  "minh_quan": {
+    "id": 0,
+    "file": "minh_quan.bin",
+    "dim": 224,
+    "bytes": 896
+  },
+  "truc_ly": {
+    "id": 1,
+    "file": "truc_ly.bin",
+    "dim": 224,
+    "bytes": 896
+  },
+  "ngoc_huyen": {
+    "id": 2,
+    "file": "ngoc_huyen.bin",
+    "dim": 224,
+    "bytes": 896
+  },
+  "hai_dang": {
+    "id": 3,
+    "file": "hai_dang.bin",
+    "dim": 224,
+    "bytes": 896
+  },
+  "quang_son": {
+    "id": 4,
+    "file": "quang_son.bin",
+    "dim": 224,
+    "bytes": 896
+  },
+  "ngoc_tran": {
+    "id": 5,
+    "file": "ngoc_tran.bin",
+    "dim": 224,
+    "bytes": 896
+  },
+  "thai_son": {
+    "id": 6,
+    "file": "thai_son.bin",
+    "dim": 224,
+    "bytes": 896
+  },
+  "thuc_doan": {
+    "id": 7,
+    "file": "thuc_doan.bin",
+    "dim": 224,
+    "bytes": 896
+  }
+}
