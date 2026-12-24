@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VietTiny-TTS: gõ chữ, nghe giọng đọc</title>
+<meta name="description" content="Giọng đọc tiếng Việt 0,99 MB, chạy ngay trong trình duyệt. Chữ bạn gõ không gửi đi đâu.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27><path d=%27M2 6v4h3l4 4V2L5 6zM11 5v6M13.5 3v10%27 fill=%27%231d6b45%27 stroke=%27%231d6b45%27/></svg>">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f8f5,#141714);--card:light-dark(#fff,#1d221e);--ink:light-dark(#1c241e,#e6ece7);--mut:light-dark(#566259,#9fada3);--line:light-dark(#d3dad1,#3a443d);--acc:light-dark(#1d6b45,#7fd0a3);--on:light-dark(#fff,#10231a);--bad:light-dark(#a3261d,#ff9d92)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:40px 16px 64px}h1{font-size:2rem;line-height:1.2;margin:0 0 8px}p{margin:0 0 12px}a{color:var(--acc)}
+form{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin:24px 0}
+label{display:block;font-weight:600;margin-bottom:6px}.top{display:flex;justify-content:space-between;gap:12px}.m{color:var(--mut);font-size:.92rem}
+textarea,select{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}textarea{min-height:140px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}@media(max-width:520px){.row{grid-template-columns:1fr}}
+button{font:inherit;cursor:pointer;border-radius:8px}.go{width:100%;padding:12px;border:0;background:var(--acc);color:var(--on);font-weight:600}.go:disabled{opacity:.55;cursor:default}
+:is(button,textarea,select,a,audio):focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#status{min-height:1.6em;margin:12px 0 0}#status.bad{color:var(--bad)}audio{width:100%;height:44px;margin-top:8px}
+.ex{display:flex;flex-direction:column;gap:8px;align-items:stretch}.ex button{text-align:left;padding:10px 12px;background:none;color:inherit;border:1px solid var(--line)}.ex button:hover{border-color:var(--acc)}
+h2{font-size:1.1rem;margin:28px 0 10px}details{margin-top:12px}summary{cursor:pointer}#said{overflow-wrap:anywhere}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>VietTiny-TTS</h1>
+<p>Giọng đọc tiếng Việt chỉ 0,99 MB, chạy ngay trong trình duyệt của bạn. Chữ bạn gõ không gửi đi đâu cả.</p>
+<p class="m">Bản v0.1, thử nghiệm: rõ chữ và nhanh, nhưng chưa mềm bằng các model lớn và chưa đọc tốt tiếng Anh.</p>
+<form id="f">
+  <div class="top"><label for="text">Văn bản</label><span class="m" id="count"></span></div>
+  <textarea id="text" maxlength="1000">Xin chào, mình là một giọng đọc tiếng Việt rất nhỏ. Hôm nay bạn thế nào?</textarea>
+  <div class="row">
+    <div><label for="voice">Giọng</label><select id="voice">
+      <optgroup label="Miền Bắc"><option value="minh_quan">Minh Quân (nam)</option><option value="truc_ly">Trúc Ly (nữ)</option><option value="ngoc_huyen">Ngọc Huyền (nữ)</option><option value="hai_dang">Hải Đăng (nam)</option></optgroup>
+      <optgroup label="Miền Trung"><option value="quang_son">Quang Sơn (nam)</option><option value="ngoc_tran">Ngọc Trân (nữ)</option></optgroup>
+      <optgroup label="Miền Nam"><option value="thai_son">Thái Sơn (nam)</option><option value="thuc_doan">Thục Đoan (nữ)</option></optgroup></select></div>
+    <div><label for="model">Bản model</label><select id="model"><option value="viettiny_int8_min.onnx">0,99 MB</option><option value="viettiny_int8.onnx">1,25 MB, nén ít hơn</option><option value="viettiny_fp32.onnx">3,69 MB, không nén</option></select></div>
+  </div>
+  <button class="go" id="go" disabled>Đang tải model…</button>
+  <p id="status" role="status" class="m"></p>
+  <div id="result" hidden><audio id="audio" controls></audio><p class="m"><a id="save" download="viettiny.wav">Tải file WAV</a></p>
+  <details class="m"><summary>Model đã đọc những chữ gì</summary><p id="said"></p></details></div>
+</form>
+<h2>Câu mẫu</h2>
+<div class="ex" id="ex">
+  <button data-v="minh_quan">Chiều nay trời mát, mình đi dạo quanh hồ rồi ghé quán quen uống cà phê nhé?</button>
+  <button data-v="truc_ly">Dạ, em chào chị, em gọi từ bộ phận chăm sóc khách hàng ạ.</button>
+  <button data-v="hai_dang">Ngày 24/12, giá vé là 250.000đ, khởi hành lúc 7h30.</button>
+  <button data-v="thuc_doan">Phở bò, bún chả, bánh cuốn, chè sen, món nào cũng thơm phức.</button>
+</div>
+<h2>Thông tin thêm</h2>
+<p><a href="https://huggingface.co/anhnq1130/VietTiny-TTS">Model trên Hugging Face</a> · <a href="https://github.com/quzanh1130/VietTiny-TTS">Mã nguồn trên GitHub</a></p>
+<p class="m">Dựa trên <a href="https://github.com/KingNish24/chotu-tts">Chotu-TTS v0.3</a> của KingNish, giọng học từ <a href="https://github.com/pnnbao97/VieNeu-TTS">VieNeu-TTS</a>, bảng âm lấy từ <a href="https://github.com/pnnbao97/sea-g2p">sea-g2p</a>. Đây là giọng do máy tạo, vui lòng không dùng để giả mạo người khác.</p>
+</main>
+<script type="module">
+import { VietTiny, wav, SAMPLE_RATE } from "./tts.js";
+const V = "1.31.1", CDN = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${V}/dist/`;
+const $ = (id) => document.getElementById(id), models = new Map();
+let ort, busy = false, url;
+const say = (t, bad) => { $("status").textContent = t; $("status").classList.toggle("bad", !!bad); };
+const vi = (x, d = 1) => x.toFixed(d).replace(".", ",");
+const count = () => ($("count").textContent = `${$("text").value.length}/1000`);
+
+async function engine() {
+  if (!ort) {
+    ort = await import(`${CDN}ort.wasm.min.mjs`);
+    ort.env.wasm.wasmPaths = CDN;
+    ort.env.wasm.numThreads = 1; // threads need headers that static hosts do not send
+  }
+  const name = $("model").value;
+  if (!models.has(name)) models.set(name, await VietTiny.load(ort, { model: name, g2p: [...models.values()][0]?.g2p }));
+  return models.get(name);
+}
+function ready() { busy = false; $("go").disabled = false; $("go").textContent = "Đọc"; }
+function wait(t) { busy = true; $("go").disabled = true; $("go").textContent = t; }
+async function read() {
+  if (busy) return;
+  const text = $("text").value.trim();
+  if (!text) return say("Bạn chưa nhập chữ nào.", true);
+  try {
+    wait("Đang tải model…");
+    const m = await engine();
+    if (!m.phonemes(text).length) return say("Không có chữ nào đọc được.", true);
+    wait("Đang đọc…"); say("");
+    await m.voice($("voice").value);
+    const t = performance.now();
+    const a = await m.synthesize(text, $("voice").value, (i, n) => n > 1 && say(`Xong ${i}/${n} câu`));
+    const ms = performance.now() - t, sec = a.length / SAMPLE_RATE;
+    if (url) URL.revokeObjectURL(url);
+    $("audio").src = $("save").href = url = URL.createObjectURL(wav(a));
+    $("said").textContent = m.g2p.normalize(text).replace(/§([a-z]+)/g, (_, x) => x.toUpperCase());
+    $("result").hidden = false;
+    say(`${vi(sec)} giây âm thanh, tạo trong ${vi(ms / 1000, 2)} giây trên máy bạn.`);
+    $("audio").play().catch(() => {}); // the browser may refuse autoplay; the player is there
+  } catch (e) {
+    console.error(e);
+    say("Không tải hoặc không chạy được model. Bạn kiểm tra mạng rồi bấm lại.", true);
+  } finally { ready(); }
+}
+$("f").addEventListener("submit", (e) => { e.preventDefault(); read(); });
+$("text").addEventListener("input", count);
+$("text").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); read(); } });
+$("ex").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || busy) return; $("text").value = b.textContent; $("voice").value = b.dataset.v; count(); read(); });
+count();
+wait("Đang tải model…");
+engine().catch((e) => { console.error(e); say("Chưa tải được model. Bạn kiểm tra mạng rồi bấm Đọc để thử lại.", true); }).finally(ready);
+</script></body></html>

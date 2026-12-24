@@ -2,6 +2,7 @@
 
 Giọng đọc tiếng Việt siêu nhỏ, chạy offline trên CPU. Model chỉ **0,99 MB**, có 8 giọng ba miền.
 
+[![Dùng thử ngay](https://img.shields.io/badge/▶_Gõ_chữ_và_nghe_ngay-d9480f?style=for-the-badge)](https://huggingface.co/spaces/anhnq1130/VietTiny-TTS)
 [![Nghe thử 8 giọng](https://img.shields.io/badge/▶_Nghe_thử_8_giọng-1d6b45?style=for-the-badge)](https://quzanh1130.github.io/VietTiny-TTS/)
 [![Model trên Hugging Face](https://img.shields.io/badge/🤗_Model_trên_Hugging_Face-ffd21e?style=for-the-badge)](https://huggingface.co/anhnq1130/VietTiny-TTS)
 
@@ -86,6 +87,19 @@ for chunk in tts.stream("Đọc tới đâu, phát tới đó.", voice="minh_qua
     ...  # đưa từng đoạn ra loa
 ```
 
+### Chạy trong trình duyệt
+
+[Trang dùng thử](https://huggingface.co/spaces/anhnq1130/VietTiny-TTS) chạy model ngay trên máy người nghe, không cần máy chủ. Lần đầu tải khoảng 4,5 MB. Chạy trang này trên máy bạn:
+
+```bash
+cp web/* models/viettiny/
+python -m http.server 8000 --directory models/viettiny   # rồi mở http://localhost:8000
+```
+
+Repo chỉ kèm sẵn cỡ 0,99 MB, hai cỡ còn lại phải tải về từ Hugging Face như ở trên.
+
+`web/g2p.js` thay cho thư viện `sea-g2p` bằng bảng tra 0,26 MB. Nó đổi số và ký hiệu ra chữ giống `sea-g2p` ở 96-99,9% số câu, tùy loại câu, nhưng đọc tên riêng nước ngoài kém hơn.
+
 ## Giọng đọc
 
 Tỉ lệ sai là phần trăm âm tiết mà Whisper large-v3-turbo nghe khác câu gốc, đo trên 65 câu với đúng file model trong repo. Cột "bỏ qua thanh" không tính lỗi dấu thanh.
@@ -107,7 +121,7 @@ Whisper hay nghe nhầm thanh điệu miền Trung, và giọng VieNeu gốc cũ
 
 - **Chưa mềm như VieNeu Turbo.** Nguyên nhân nhiều khả năng nằm ở phần tạo sóng âm (vocoder): cho nó đúng ngữ điệu và âm sắc của VieNeu thì tiếng vẫn mất độ mềm.
 - **Ngữ điệu còn đều.** Data huấn luyện chủ yếu là văn viết, ít câu hỏi và câu cảm thán.
-- **0,99 MB chỉ là model.** Thư viện đổi chữ sang âm vị `sea-g2p` nặng thêm khoảng 70 MB, chưa kể `onnxruntime`.
+- **0,99 MB chỉ là model.** Thư viện đổi chữ sang âm vị `sea-g2p` nặng thêm khoảng 70 MB, chưa kể `onnxruntime`. Bản chạy trong trình duyệt dùng bảng tra 0,26 MB thay cho `sea-g2p`.
 - **Chưa đọc được tiếng Anh.** Data huấn luyện không có từ tiếng Anh. Thử 16 từ thông dụng với hai giọng Minh Quân và Trúc Ly, Whisper chỉ nhận ra 4 trên 32 lượt, trong khi VieNeu Turbo được 30.
 - Không nhái được giọng mới.
 - Data do AI tạo ra nên có thể mang theo lỗi đọc của VieNeu.

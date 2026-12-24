@@ -20,3 +20,6 @@ Changes from Chotu-TTS v0.3
 Third-party work
 - VieNeu-TTS v3 Turbo (Apache License 2.0): its preset voices produced all Vietnamese training speech.
 - sea-g2p (Apache License 2.0): Vietnamese text normalization and phonemes; installed separately.
+  web/lexicon.txt.gz holds pronunciations read off it.
+- SymSpell (MIT License): its word frequency list selected the English words in web/lexicon.txt.gz.
+- onnxruntime-web (MIT License): loaded from cdn.jsdelivr.net by web/index.html.
