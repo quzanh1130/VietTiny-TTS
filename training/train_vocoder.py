@@ -1,3 +1,4 @@
+# Modified for VietTiny-TTS (2026), see NOTICE.
 """Chotu-TTS v0.3 end-to-end training (stage 3).
 
 3-stage recipe:
@@ -76,6 +77,34 @@ def _hann_window(n_fft: int, device: torch.device) -> torch.Tensor:
         win = torch.hann_window(n_fft, device=device)
         _WIN_CACHE[key] = win
     return win
+
+
+def _modulation_loss(pred: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
+    """Penalize smeared transitions and noisy pauses, which sound reverberant.
+
+    Compares how strongly each frequency band changes over 5-40 ms (a statistic, so small
+    misalignments do not matter), plus any energy above the target where the target is quiet.
+    """
+    def bands(x: torch.Tensor) -> torch.Tensor:
+        p = _stft_mag(x, 512, 120) ** 2
+        n = p.shape[1] // 8 * 8
+        return torch.log(p[:, :n].reshape(p.shape[0], -1, 8, p.shape[2]).mean(2) + 1e-5)
+
+    a, b = bands(pred), bands(target)
+    t = min(a.shape[-1], b.shape[-1])
+    a, b = a[..., :t], b[..., :t]
+    loss = a.new_zeros(())
+    for lag in (1, 2, 4, 8):
+        da, db = a[..., lag:] - a[..., :-lag], b[..., lag:] - b[..., :-lag]
+        for sign in (1.0, -1.0):  # rises and falls separately: reverb slows the falls
+            ra = torch.sqrt(torch.relu(sign * da).pow(2).mean(-1) + 1e-4)
+            rb = torch.sqrt(torch.relu(sign * db).pow(2).mean(-1) + 1e-4)
+            loss = loss + (ra - rb).abs().mean() / 8.0
+    level = b.mean(1, keepdim=True)
+    # Quiet = 4 nats (about 17 dB) under the loudest frame, judged on a 45 ms neighbourhood.
+    near = torch.nn.functional.max_pool1d(level, 9, 1, 4)
+    quiet = (near < level.amax(-1, keepdim=True) - 4.0).float()
+    return loss + (torch.relu(a - b) * quiet).sum() / (quiet.sum() * a.shape[1] + 1.0) * 0.5
 
 
 def _stft_mag(x: torch.Tensor, n_fft: int, hop: int) -> torch.Tensor:
@@ -196,11 +225,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--resume", default=None)
     ap.add_argument("--init-ckpt", default=None, help="Optional .pt with vocoder_state_dict to initialize")
+    ap.add_argument("--voc-config", default="{}",
+                    help='Vocoder size as JSON when training from scratch, e.g. {"dim": 256, "mid_dim": 768, "head_mid": 96}')
     ap.add_argument("--init-predictor", default=None,
                     help="Predictor checkpoint (e.g. runs/v03_s2/checkpoints/v03_s2_latest.pt)")
     ap.add_argument("--init-voice-table", action=argparse.BooleanOptionalAction, default=True,
                     help="Copy --init-ckpt speaker vectors into voice_table[:, enc_dim:]")
-    ap.add_argument("--disc-size", choices=["full", "medium", "small"], default="medium",
+    ap.add_argument("--disc-size", choices=["full", "large", "medium", "fast", "small"], default="medium",
                     help="Discriminator size preset (default: medium)")
     ap.add_argument("--w-adv", type=float, default=1.0)
     ap.add_argument("--w-fm", type=float, default=2.0)
@@ -209,6 +240,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--w-pred", type=float, default=1.0, help="Predictor feature/duration loss weight")
     ap.add_argument("--freeze-pred-steps", type=int, default=0,
                     help="Freeze predictor and feed GT features to vocoder for the first N steps")
+    ap.add_argument("--freeze-predictor", action="store_true",
+                    help="Train only the vocoder, on the frozen predictor's own features")
+    ap.add_argument("--gt-pitch", action="store_true",
+                    help="Feed the vocoder the clip's real log-F0, so harmonics line up with the target waveform")
+    ap.add_argument("--gt-feature-prob", type=float, default=0.0,
+                    help="Fraction of steps that feed the clip's real features instead of the predictor's smoother ones")
+    ap.add_argument("--w-mod", type=float, default=0.0,
+                    help="Weight of the loss against smeared transitions and noisy pauses (0 = off)")
+    ap.add_argument("--disc-warmup-steps", type=int, default=0,
+                    help="Train only the discriminator for the first N steps (use with a pretrained vocoder)")
     ap.add_argument("--pred-w-latent", type=float, default=0.0,
                     help="Weight of the latent->0 regularizer (default 0: latent feeds the vocoder)")
     ap.add_argument("--w-wss", type=float, default=0.0, help="Speaker-similarity loss weight (0 = off)")
@@ -247,7 +288,7 @@ def main(argv: list[str] | None = None) -> int:
     voc_model_cfg = (
         (resume_ck.get("vocoder_config") if resume_ck else None)
         or (init_ck.get("vocoder_config") if init_ck else None)
-        or {}
+        or json.loads(args.voc_config)
     )
 
     predictor = ChotuV03Predictor(pred_model_cfg).to(args.device).train()
@@ -259,8 +300,8 @@ def main(argv: list[str] | None = None) -> int:
             resolutions=((512, 128, 256),),
             mrd_channels=(8, 16),
         ).to(args.device).train()
-    elif args.disc_size == "medium" and hasattr(CombinedDiscriminators, "from_preset"):
-        disc = CombinedDiscriminators.from_preset("medium").to(args.device).train()
+    elif args.disc_size in ("large", "medium", "fast") and hasattr(CombinedDiscriminators, "from_preset"):
+        disc = CombinedDiscriminators.from_preset(args.disc_size).to(args.device).train()
     else:
         disc = CombinedDiscriminators().to(args.device).train()
 
@@ -374,8 +415,8 @@ def main(argv: list[str] | None = None) -> int:
             pred_frozen = True
         elif not freeze_pred and pred_frozen is not False:
             for p in predictor.parameters():
-                p.requires_grad_(True)
-            predictor.train()
+                p.requires_grad_(not args.freeze_predictor)
+            predictor.train(not args.freeze_predictor)
             pred_frozen = False
 
         scale = lr_scale(step, args.steps, args.warmup_steps, args.min_lr_ratio, args.lr_schedule)
@@ -395,7 +436,8 @@ def main(argv: list[str] | None = None) -> int:
         t_use = min(t_use, args.crop_frames)
         wav_gt = wav_gt[:, : t_use * HOP_80HZ]
 
-        if freeze_pred:
+        use_gt = args.gt_feature_prob > 0 and rng.random() < args.gt_feature_prob
+        if freeze_pred or use_gt:
             lf0 = b["lf0"][:, :t_use]
             voi = b["voi"][:, :t_use]
             mcep = b["mcep"][:, :t_use]
@@ -409,8 +451,11 @@ def main(argv: list[str] | None = None) -> int:
                 dec_spk = predictor.get_dec_spk(b["spk"])
             p_loss = None
         else:
-            out, p_loss, p_parts = _e2e_features(predictor, b, pred_cfg, amp_ctx=_amp_ctx)
-            lf0 = out["lf0"][:, :t_use]
+            with torch.set_grad_enabled(not args.freeze_predictor):
+                out, p_loss, p_parts = _e2e_features(predictor, b, pred_cfg, amp_ctx=_amp_ctx)
+            if args.freeze_predictor:
+                p_loss = None
+            lf0 = (b["lf0"] if args.gt_pitch else out["lf0"])[:, :t_use]
             voi = out["voi"][:, :t_use]
             mcep = out["mcep"][:, :t_use]
             bap = out["bap"][:, :t_use]
@@ -465,6 +510,10 @@ def main(argv: list[str] | None = None) -> int:
                 parts: dict[str, float] = {"pred": float(p_loss.detach())}
             else:
                 parts = {"pred": 0.0}
+            if args.w_mod > 0:
+                l_mod = _modulation_loss(wav_fake.float(), wav_gt.float())
+                g_loss = g_loss + args.w_mod * l_mod
+                parts["mod"] = float(l_mod.detach())
             if perceptual is not None:
                 use_wss = args.w_wss > 0 and (step + 1) % max(args.wss_every, 1) == 0
                 use_utmos = args.w_utmos > 0 and (step + 1) % max(args.utmos_every, 1) == 0
@@ -492,7 +541,8 @@ def main(argv: list[str] | None = None) -> int:
             scaler_g.update()
         else:
             torch.nn.utils.clip_grad_norm_(gen_params, 1.0)
-            opt_g.step()
+            if step >= args.disc_warmup_steps:
+                opt_g.step()
 
         if (step + 1) % args.log_every == 0:
             v = lambda x: round(x.detach().item(), 4)  # noqa: E731
@@ -544,7 +594,7 @@ def main(argv: list[str] | None = None) -> int:
                 else:
                     metrics = None
             if not freeze_pred:
-                predictor.train()
+                predictor.train(not args.freeze_predictor)
             voc.train()
             if metrics is not None:
                 rec_e = {"step": step + 1, "stage": 3,

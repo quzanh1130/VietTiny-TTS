@@ -1,3 +1,4 @@
+# Modified for VietTiny-TTS (2026), see NOTICE.
 """Chotu-TTS v0.3 predictor training entrypoint.
 
 Usage:
@@ -44,13 +45,13 @@ def _split(rows: list[dict], val_fraction: float, seed: int) -> tuple[list[dict]
 
 
 def _apply_stage_freezing(
-    model: ChotuV03Predictor, stage: int, stage1_scope: str = "encoder"
+    model: ChotuV03Predictor, stage: int, stage1_scope: str = "encoder", train_voices: bool = False
 ) -> list[str]:
     """Train only the components assigned to a stage.
 
     Stage 1: duration path (A1-4: emb, voice table, encoder, dur head).
     Stage 2: predictor decoder path (A6-10).
-    Stage 3: whole predictor except the voice table (legacy/full).
+    Stage 3: whole predictor; the voice table only with train_voices (needed to learn new speakers).
     """
     s1 = ("dur_head", "encoder", "emb.", "voice_table")
     s2 = ("dec_in", "dec_spk_proj", "dec_film", "decoder", "out_head")
@@ -63,7 +64,7 @@ def _apply_stage_freezing(
         elif stage == 2:
             p.requires_grad_(name.startswith(s2))
         else:
-            p.requires_grad_(not name.startswith("voice_table"))
+            p.requires_grad_(train_voices or not name.startswith("voice_table"))
     return [n for n, p in model.named_parameters() if p.requires_grad]
 
 
@@ -246,6 +247,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--stage1-scope", choices=["head", "encoder"], default="encoder",
                     help="Stage 1: 'encoder' trains emb+voice_table+encoder+dur_head (default); "
                          "'head' trains dur_head only (needs a trained encoder)")
+    ap.add_argument("--model-config", default="{}",
+                    help="Predictor size as JSON when training from scratch (ignored with --resume)")
+    ap.add_argument("--train-voices", action="store_true",
+                    help="Stage 3: also train the voice table, to add new speakers")
     ap.add_argument("--dur-loss", choices=["mse", "l1"], default="mse")
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--weight-decay", type=float, default=0.01)
@@ -266,6 +271,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--amp", choices=["none", "fp16", "bf16"], default="none",
                     help="Mixed precision mode (fp16 uses GradScaler on CUDA; bf16 needs no scaler)")
     ap.add_argument("--threads", type=int, default=4, help="torch.set_num_threads value")
+    ap.add_argument("--w-latent", type=float, default=TrainConfig.w_latent,
+                    help="Latent->0 regularizer; use 0 when warm-starting with a trained vocoder")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--resume", default=None)
     args = ap.parse_args(argv)
@@ -291,6 +298,7 @@ def main(argv: list[str] | None = None) -> int:
         val_fraction=args.val_fraction,
         device=args.device,
         seed=args.seed,
+        w_latent=args.w_latent,
         resume=Path(args.resume) if args.resume else None,
     )
 
@@ -300,8 +308,11 @@ def main(argv: list[str] | None = None) -> int:
     rows = load_manifest(cfg.manifest)
     train_rows, val_rows = _split(rows, cfg.val_fraction, cfg.seed)
 
-    model = ChotuV03Predictor(cfg.model_cfg).to(cfg.device).train()
-    trainable = _apply_stage_freezing(model, cfg.stage, cfg.stage1_scope)
+    model_cfg = cfg.model_cfg or json.loads(args.model_config)
+    if cfg.resume is not None:
+        model_cfg = torch.load(cfg.resume, map_location="cpu", weights_only=False).get("model_config") or model_cfg
+    model = ChotuV03Predictor(model_cfg).to(cfg.device).train()
+    trainable = _apply_stage_freezing(model, cfg.stage, cfg.stage1_scope, args.train_voices)
     n_train = sum(p.numel() for p in model.parameters() if p.requires_grad)
     n_total = sum(p.numel() for p in model.parameters())
     print(
