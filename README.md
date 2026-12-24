@@ -37,7 +37,7 @@ So với các model đọc được tiếng Việt, cùng bộ câu, đo trên I
 | Supertonic 3 (giọng nữ F1) | 398 MB | 10,5% | 6,3% | **3,78** | 3,4, CPU |
 | Supertonic 3 (giọng nam M1) | 398 MB | 19,3% | 9,4% | 3,60 | 3,4, CPU |
 | MMS-TTS tiếng Việt (Meta) | 145 MB | 12,4% | 23,4% | 2,82 | 3,7, CPU |
-| edge-tts (Hoài My), cần mạng | chạy trên máy chủ Microsoft | 3,5% | 5,7% | 2,53 | tùy mạng |
+| edge-tts (Hoài My), cần mạng | chạy trên máy chủ Microsoft | 3,5% | 5,7% | 2,58 | tùy mạng |
 | VoxCPM2 (nhái giọng Minh Quân) | 5 GB | 6,0% | 4,6% | 2,90 | 0,94, GPU |
 
 - **Đọc sai** (thấp hơn là tốt hơn): phần trăm âm tiết Whisper large-v3-turbo nghe khác câu gốc, trên 65 câu tiếng Việt (VieNeu Turbo: 60 câu, edge-tts: 64 câu) và 24 câu lẫn tiếng Anh. Whisper cũng được dùng để lọc data huấn luyện, nên VietTiny có phần lợi ở cột này.
