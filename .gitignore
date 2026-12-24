@@ -49,3 +49,5 @@ runs/
 
 # Local tools
 /.playwright-mcp/
+/release/
+!/docs/samples/*.mp3
