@@ -10,6 +10,11 @@ Giọng đọc tiếng Việt siêu nhỏ, chạy offline trên CPU. Model chỉ
 
 ## Nghe thử
 
+
+https://github.com/user-attachments/assets/094d5fc1-df43-4885-bb72-d28f08b74f63
+
+
+
 **[Mở trang nghe thử](https://quzanh1130.github.io/VietTiny-TTS/)** để bấm phát từng giọng trên cùng một trang, hoặc bấm vào từng câu dưới đây:
 
 | Giọng | Miền | Câu chung | Câu riêng |
