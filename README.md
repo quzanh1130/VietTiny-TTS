@@ -34,7 +34,7 @@ Câu chung: "Xin chào! Mình là giọng đọc tiếng Việt siêu nhỏ, ch�
 
 So với các model đọc được tiếng Việt, cùng bộ câu, đo trên Intel i5-14400F:
 
-| Model | Dung lượng model | Đọc sai, tiếng Việt | Đọc sai, Việt lẫn Anh | UTMOS | Tốc độ (lần thời gian thực) |
+| Model | Dung lượng model | Đọc sai, tiếng Việt | Đọc sai, câu hội thoại, số, tên riêng | UTMOS | Tốc độ (lần thời gian thực) |
 |---|---:|---:|---:|---:|---:|
 | **VietTiny-TTS** (Minh Quân) | **0,99 MB** | **3,2%** | 5,1% | 2,37 | **khoảng 140, CPU** |
 | sanoTTS vi-nano | khoảng 0,2 MB | 9,4% | 9,4% | 1,96 | 149, CPU |
@@ -47,7 +47,7 @@ So với các model đọc được tiếng Việt, cùng bộ câu, đo trên I
 | edge-tts (Hoài My), cần mạng | chạy trên máy chủ Microsoft | 3,5% | 5,7% | 2,58 | tùy mạng |
 | VoxCPM2 (nhái giọng Minh Quân) | 5 GB | 6,0% | 4,6% | 2,90 | 0,94, GPU |
 
-- **Đọc sai** (thấp hơn là tốt hơn): phần trăm âm tiết Whisper large-v3-turbo nghe khác câu gốc, trên 65 câu tiếng Việt (VieNeu Turbo: 60 câu, edge-tts: 64 câu) và 24 câu lẫn tiếng Anh. Whisper cũng được dùng để lọc data huấn luyện, nên VietTiny có phần lợi ở cột này.
+- **Đọc sai** (thấp hơn là tốt hơn): phần trăm âm tiết Whisper large-v3-turbo nghe khác câu gốc, trên 65 câu tiếng Việt (VieNeu Turbo: 60 câu, edge-tts: 64 câu) và 24 câu hội thoại, tin tức, có số và tên riêng. Cả hai bộ đều không có từ tiếng Anh. Whisper cũng được dùng để lọc data huấn luyện, nên VietTiny có phần lợi ở cột này.
 - **UTMOS** (cao hơn là tốt hơn): độ tự nhiên do máy chấm, không đáng tin lắm với tiếng Việt, chỉ để tham khảo.
 - VietTiny thắng về độ nhỏ, tốc độ và độ rõ chữ, nhưng **VieNeu Turbo và Supertonic 3 được chấm tự nhiên hơn rõ rệt**. edge-tts đọc rõ chữ ngang VietTiny nhưng phải có mạng.
 - Dung lượng không tính thư viện đi kèm. Đoạn âm thanh đầu tiên của VietTiny có sau khoảng 3-4 ms, không tính thời gian nạp model.
@@ -100,6 +100,7 @@ Whisper hay nghe nhầm thanh điệu miền Trung, và giọng VieNeu gốc cũ
 - **Chưa mềm như VieNeu Turbo.** Nguyên nhân nhiều khả năng nằm ở phần tạo sóng âm (vocoder): cho nó đúng ngữ điệu và âm sắc của VieNeu thì tiếng vẫn mất độ mềm.
 - **Ngữ điệu còn đều.** Data huấn luyện chủ yếu là văn viết, ít câu hỏi và câu cảm thán.
 - **0,99 MB chỉ là model.** Thư viện đổi chữ sang âm vị `sea-g2p` nặng thêm khoảng 70 MB, chưa kể `onnxruntime`.
+- **Chưa đọc được tiếng Anh.** Data huấn luyện không có từ tiếng Anh. Thử 16 từ thông dụng với hai giọng Minh Quân và Trúc Ly, Whisper chỉ nhận ra 4 trên 32 lượt, trong khi VieNeu Turbo được 30.
 - Không nhái được giọng mới.
 - Data do AI tạo ra nên có thể mang theo lỗi đọc của VieNeu.
 
