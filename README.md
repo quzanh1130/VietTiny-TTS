@@ -33,12 +33,16 @@ So với các model đọc được tiếng Việt, cùng bộ câu, đo trên I
 | sanoTTS vi-nano | khoảng 0,2 MB | 9,4% | 9,4% | 1,96 | 149, CPU |
 | Piper tiếng Việt | 63 MB | 6,1% | 9,1% | 2,19 | 38, CPU |
 | VieNeu-TTS Nano | 282 MB | 4,4% | **4,0%** | 2,57 | 5-6, CPU |
-| VieNeu-TTS v3 Turbo (giọng dạy) | 336 MB | 4,8% | 6,3% | **3,31** | chưa đo cùng điều kiện |
+| VieNeu-TTS v3 Turbo (giọng dạy) | 336 MB | 4,8% | 6,3% | 3,31 | chưa đo cùng điều kiện |
+| Supertonic 3 (giọng nữ F1) | 398 MB | 10,5% | 6,3% | **3,78** | 3,4, CPU |
+| Supertonic 3 (giọng nam M1) | 398 MB | 19,3% | 9,4% | 3,60 | 3,4, CPU |
+| MMS-TTS tiếng Việt (Meta) | 145 MB | 12,4% | 23,4% | 2,82 | 3,7, CPU |
+| edge-tts (Hoài My), cần mạng | chạy trên máy chủ Microsoft | 3,5% | 5,7% | 2,53 | tùy mạng |
 | VoxCPM2 (nhái giọng Minh Quân) | 5 GB | 6,0% | 4,6% | 2,90 | 0,94, GPU |
 
-- **Đọc sai** (thấp hơn là tốt hơn): phần trăm âm tiết Whisper large-v3-turbo nghe khác câu gốc, trên 65 câu tiếng Việt (VieNeu Turbo: 60 câu) và 24 câu lẫn tiếng Anh. Whisper cũng được dùng để lọc data huấn luyện, nên VietTiny có phần lợi ở cột này.
+- **Đọc sai** (thấp hơn là tốt hơn): phần trăm âm tiết Whisper large-v3-turbo nghe khác câu gốc, trên 65 câu tiếng Việt (VieNeu Turbo: 60 câu, edge-tts: 64 câu) và 24 câu lẫn tiếng Anh. Whisper cũng được dùng để lọc data huấn luyện, nên VietTiny có phần lợi ở cột này.
 - **UTMOS** (cao hơn là tốt hơn): độ tự nhiên do máy chấm, không đáng tin lắm với tiếng Việt, chỉ để tham khảo.
-- VietTiny thắng về độ nhỏ, tốc độ và độ rõ chữ, nhưng **VieNeu Turbo tự nhiên hơn rõ rệt**.
+- VietTiny thắng về độ nhỏ, tốc độ và độ rõ chữ, nhưng **VieNeu Turbo và Supertonic 3 được chấm tự nhiên hơn rõ rệt**. edge-tts đọc rõ chữ ngang VietTiny nhưng phải có mạng.
 - Dung lượng không tính thư viện đi kèm. Đoạn âm thanh đầu tiên của VietTiny có sau khoảng 3-4 ms, không tính thời gian nạp model.
 
 ## Dùng thử
