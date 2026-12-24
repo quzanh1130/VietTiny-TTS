@@ -3,6 +3,7 @@
 Giọng đọc tiếng Việt siêu nhỏ, chạy offline trên CPU. Model chỉ **0,99 MB**, có 8 giọng ba miền.
 
 [![Nghe thử 8 giọng](https://img.shields.io/badge/▶_Nghe_thử_8_giọng-1d6b45?style=for-the-badge)](https://quzanh1130.github.io/VietTiny-TTS/)
+[![Model trên Hugging Face](https://img.shields.io/badge/🤗_Model_trên_Hugging_Face-ffd21e?style=for-the-badge)](https://huggingface.co/anhnq1130/VietTiny-TTS)
 
 > **Bản v0.1, thử nghiệm.** Nghe rõ chữ và rất nhanh, nhưng chưa mềm và chưa tự nhiên bằng các model lớn. Xem [Hạn chế](#hạn-chế).
 
@@ -62,6 +63,13 @@ cd VietTiny-TTS
 pip install -r requirements-vi.txt
 python data/vi/say.py "Xin chào, hôm nay bạn thế nào?" xinchao.wav
 python data/vi/say.py "Xin chào, hôm nay bạn thế nào?" xinchao.wav thuc_doan
+```
+
+Bản nén ít hơn (1,25 MB), không nén (3,69 MB) và file PyTorch nằm trên [Hugging Face](https://huggingface.co/anhnq1130/VietTiny-TTS):
+
+```bash
+hf download anhnq1130/VietTiny-TTS viettiny_fp32.onnx --local-dir models/viettiny
+python data/vi/say.py "Xin chào" xinchao.wav minh_quan fp32
 ```
 
 Dùng trong Python (chạy từ thư mục gốc của repo):
