@@ -8,20 +8,38 @@ Giọng đọc tiếng Việt siêu nhỏ, chạy offline trên CPU. Model chỉ
 
 ## Nghe thử
 
-Bấm vào câu để nghe:
+Bấm vào câu, trình duyệt sẽ mở trình phát và đọc ngay (GitHub không cho đặt trình phát trong README):
 
 | Giọng | Miền | Câu chung | Câu riêng |
 |---|---|---|---|
-| Minh Quân | nam, miền Bắc | [Giới thiệu](https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/main/docs/samples/minh_quan_1.mp3) | [Chiều nay trời mát, mình đi dạo quanh hồ rồi ghé quán quen uống cà phê nhé?](https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/main/docs/samples/minh_quan_2.mp3) |
-| Trúc Ly | nữ, miền Bắc | [Giới thiệu](https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/main/docs/samples/truc_ly_1.mp3) | [Dạ, em chào chị, em gọi từ bộ phận chăm sóc khách hàng ạ.](https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/main/docs/samples/truc_ly_2.mp3) |
-| Ngọc Huyền | nữ, miền Bắc | [Giới thiệu](https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/main/docs/samples/ngoc_huyen_1.mp3) | [Ngày xửa ngày xưa, ở một ngôi làng nhỏ ven sông, có hai mẹ con nghèo sống nương tựa vào nhau.](https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/main/docs/samples/ngoc_huyen_2.mp3) |
-| Hải Đăng | nam, miền Bắc | [Giới thiệu](https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/main/docs/samples/hai_dang_1.mp3) | [Bản tin sáng nay: miền Bắc trời rét, vùng núi cao có sương mù dày đặc.](https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/main/docs/samples/hai_dang_2.mp3) |
-| Quang Sơn | nam, miền Trung | [Giới thiệu](https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/main/docs/samples/quang_son_1.mp3) | [Con đường men theo sườn núi, một bên là rừng thông, một bên là biển xanh.](https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/main/docs/samples/quang_son_2.mp3) |
-| Ngọc Trân | nữ, miền Trung | [Giới thiệu](https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/main/docs/samples/ngoc_tran_1.mp3) | [Khuya rồi, em ngủ đi, đừng thức chờ anh nữa.](https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/main/docs/samples/ngoc_tran_2.mp3) |
-| Thái Sơn | nam, miền Nam | [Giới thiệu](https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/main/docs/samples/thai_son_1.mp3) | [Trời ơi, đẹp quá, mua ở đâu mà rẻ thế?](https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/main/docs/samples/thai_son_2.mp3) |
-| Thục Đoan | nữ, miền Nam | [Giới thiệu](https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/main/docs/samples/thuc_doan_1.mp3) | [Phở bò, bún chả, bánh cuốn, chè sen, món nào cũng thơm phức.](https://raw.githubusercontent.com/quzanh1130/VietTiny-TTS/main/docs/samples/thuc_doan_2.mp3) |
+| Minh Quân | nam, miền Bắc | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/minh_quan_1.mp3) | [Chiều nay trời mát, mình đi dạo quanh hồ rồi ghé quán quen uống cà phê nhé?](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/minh_quan_2.mp3) |
+| Trúc Ly | nữ, miền Bắc | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/truc_ly_1.mp3) | [Dạ, em chào chị, em gọi từ bộ phận chăm sóc khách hàng ạ.](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/truc_ly_2.mp3) |
+| Ngọc Huyền | nữ, miền Bắc | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/ngoc_huyen_1.mp3) | [Ngày xửa ngày xưa, ở một ngôi làng nhỏ ven sông, có hai mẹ con nghèo sống nương tựa vào nhau.](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/ngoc_huyen_2.mp3) |
+| Hải Đăng | nam, miền Bắc | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/hai_dang_1.mp3) | [Bản tin sáng nay: miền Bắc trời rét, vùng núi cao có sương mù dày đặc.](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/hai_dang_2.mp3) |
+| Quang Sơn | nam, miền Trung | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/quang_son_1.mp3) | [Con đường men theo sườn núi, một bên là rừng thông, một bên là biển xanh.](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/quang_son_2.mp3) |
+| Ngọc Trân | nữ, miền Trung | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/ngoc_tran_1.mp3) | [Khuya rồi, em ngủ đi, đừng thức chờ anh nữa.](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/ngoc_tran_2.mp3) |
+| Thái Sơn | nam, miền Nam | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thai_son_1.mp3) | [Trời ơi, đẹp quá, mua ở đâu mà rẻ thế?](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thai_son_2.mp3) |
+| Thục Đoan | nữ, miền Nam | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thuc_doan_1.mp3) | [Phở bò, bún chả, bánh cuốn, chè sen, món nào cũng thơm phức.](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thuc_doan_2.mp3) |
 
 Câu chung: "Xin chào! Mình là giọng đọc tiếng Việt siêu nhỏ, chạy ngay trên máy của bạn, không cần mạng."
+
+## Benchmark
+
+So với các model đọc được tiếng Việt, cùng bộ câu, đo trên Intel i5-14400F:
+
+| Model | Dung lượng model | Đọc sai, tiếng Việt | Đọc sai, Việt lẫn Anh | UTMOS | Tốc độ (lần thời gian thực) |
+|---|---:|---:|---:|---:|---:|
+| **VietTiny-TTS** (Minh Quân) | **0,99 MB** | **3,2%** | 5,1% | 2,37 | **khoảng 140, CPU** |
+| sanoTTS vi-nano | khoảng 0,2 MB | 9,4% | 9,4% | 1,96 | 149, CPU |
+| Piper tiếng Việt | 63 MB | 6,1% | 9,1% | 2,19 | 38, CPU |
+| VieNeu-TTS Nano | 282 MB | 4,4% | **4,0%** | 2,57 | 5-6, CPU |
+| VieNeu-TTS v3 Turbo (giọng dạy) | 336 MB | 4,8% | 6,3% | **3,31** | chưa đo cùng điều kiện |
+| VoxCPM2 (nhái giọng Minh Quân) | 5 GB | 6,0% | 4,6% | 2,90 | 0,94, GPU |
+
+- **Đọc sai** (thấp hơn là tốt hơn): phần trăm âm tiết Whisper large-v3-turbo nghe khác câu gốc, trên 65 câu tiếng Việt (VieNeu Turbo: 60 câu) và 24 câu lẫn tiếng Anh. Whisper cũng được dùng để lọc data huấn luyện, nên VietTiny có phần lợi ở cột này.
+- **UTMOS** (cao hơn là tốt hơn): độ tự nhiên do máy chấm, không đáng tin lắm với tiếng Việt, chỉ để tham khảo.
+- VietTiny thắng về độ nhỏ, tốc độ và độ rõ chữ, nhưng **VieNeu Turbo tự nhiên hơn rõ rệt**.
+- Dung lượng không tính thư viện đi kèm. Đoạn âm thanh đầu tiên của VietTiny có sau khoảng 3-4 ms, không tính thời gian nạp model.
 
 ## Dùng thử
 
@@ -65,22 +83,6 @@ Tỉ lệ sai là phần trăm âm tiết mà Whisper large-v3-turbo nghe khác 
 | `thuc_doan` | Thục Đoan, nữ | Nam | 8,5% | 6,6% |
 
 Whisper hay nghe nhầm thanh điệu miền Trung, và giọng VieNeu gốc cũng bị chấm sai ở mức tương tự. Hai giọng này **chưa được người miền Trung nghe kiểm tra**.
-
-## So với model khác
-
-Cùng 65 câu, đo trên Intel i5-14400F. UTMOS là điểm tự nhiên do máy chấm, không đáng tin lắm với tiếng Việt, chỉ nên xem để tham khảo.
-
-| Model | Sai | UTMOS | Tốc độ (lần thời gian thực) |
-|---|---:|---:|---:|
-| **VietTiny-TTS** (Minh Quân) | **3,2%** | 2,37 | **khoảng 140, CPU** |
-| Piper tiếng Việt | 6,1% | 2,19 | 38, CPU |
-| sanoTTS vi-nano | 9,4% | 1,96 | 149, CPU |
-| VieNeu-TTS Nano | 4,4% | 2,57 | 5-6, CPU |
-| VieNeu-TTS v3 Turbo (giọng dạy) | 4,8% (60 câu) | **3,31** | chưa đo cùng điều kiện |
-| VoxCPM2 (nhái giọng Minh Quân) | 6,0% | 2,90 | 0,94, GPU |
-
-- Whisper cũng được dùng để lọc data huấn luyện, nên cột "Sai" có phần lợi cho VietTiny.
-- Đoạn âm thanh đầu tiên có sau khoảng 3-4 ms, không tính thời gian nạp model.
 
 ## Hạn chế
 
