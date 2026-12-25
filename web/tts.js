@@ -14,7 +14,7 @@ export class VietTiny {
   /** ort: the onnxruntime-web module. base: folder with the model files. */
   static async load(ort, { base = "./", model = "viettiny_int8.onnx", g2p = null } = {}) {
     const t = new VietTiny();
-    const [m, vocab, g] = await Promise.all([bytes(base + model), fetch(base + "vocab.json").then((r) => r.json()), g2p || loadG2P(base + "lexicon.txt.gz")]);
+    const [m, vocab, g] = await Promise.all([bytes(base + model), fetch(base + "vocab.json").then((r) => r.json()), g2p || loadG2P(base + "lexicon.txt.gz", ort, base + "letters.onnx")]);
     Object.assign(t, { ort, base, vocab, g2p: g, voices: new Map(), session: await ort.InferenceSession.create(m, { executionProviders: ["wasm"] }) });
     // Recurrent state: every input beyond the three below, starting at zero.
     t.states = t.session.inputNames.filter((n) => !["phoneme_chunk", "voice_vec", "commit_len"].includes(n));
@@ -51,13 +51,14 @@ export class VietTiny {
     }
   }
 
-  phonemes(text) {
-    return text.split(/(?<=[.!?…])\s+|\n+/).map((s) => this.g2p.phonemize(s)).filter((p) => /[^\s,.?!]/.test(p));
+  async phonemes(text) {
+    await this.g2p.learn(text);
+    return this.g2p.sentences(text).map((s) => this.g2p.phonemize(s)).filter((p) => /[^\s,.?!]/.test(p));
   }
 
   /** Text -> Float32Array at 24 kHz. */
-  async synthesize(text, slug = "minh_quan", onProgress = () => {}) {
-    const vec = await this.voice(slug), sentences = this.phonemes(text), parts = [];
+  async synthesize(text, slug = "hai_dang", onProgress = () => {}) {
+    const vec = await this.voice(slug), sentences = await this.phonemes(text), parts = [];
     for (const [i, p] of sentences.entries()) {
       if (i) parts.push(new Float32Array(SAMPLE_RATE * PAUSE));
       const ids = [0, ...[...p].map((c) => this.vocab[c]).filter((x) => x !== undefined), 0];

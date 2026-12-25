@@ -1,4 +1,4 @@
-"""VietTiny-TTS: Vietnamese synthesis with the exported ONNX model.
+"""VietTiny-TTS: Vietnamese and English synthesis with the exported ONNX model.
 
 python data/vi/say.py "Xin chào các bạn!" out.wav [voice] [int8|fp32]     # voices: see voices.py
 """
@@ -6,13 +6,14 @@ import json, sys, time
 from pathlib import Path
 
 import numpy as np
-from sea_g2p import G2P, Normalizer
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "src"))
+sys.path[:0] = [str(ROOT / "src"), str(ROOT / "data/vi")]
 from chotu_tts.inference.onnx import OnnxBackend  # noqa: E402
+from g2p import G2P  # noqa: E402
 
 D = ROOT / "models/viettiny"
+ALIAS = {"minh_quan": "hai_dang"}  # the same VieNeu voice under an older name, listed twice in v0.2
 
 
 class VietTiny:
@@ -26,16 +27,17 @@ class VietTiny:
         self.b = OnnxBackend(root / model, root / "vocab.json", lookahead=160)
         self.vocab = json.loads((root / "vocab.json").read_text(encoding="utf-8"))
         self.voices = {f.stem: np.fromfile(f, np.float32)[None] for f in sorted((root / "voices").glob("*.bin"))}
-        self.norm, self.g2p = Normalizer(), G2P()
+        self.g2p = G2P(root if (root / "lexicon.txt.gz").exists() else ROOT / "web")
 
-    def stream(self, text, voice="minh_quan"):
+    def stream(self, text, voice="hai_dang"):
         """Yield float32 mono chunks at 24 kHz."""
+        voice = voice if voice in self.voices else ALIAS.get(voice, voice)
         if voice not in self.voices:
             raise ValueError(f"unknown voice {voice!r}, choose one of: {', '.join(self.voices)}")
-        ph = self.g2p.convert(self.norm.normalize(text))
+        ph = " ".join(self.g2p(text))
         yield from self.b._synth_ids([0] + [self.vocab[c] for c in ph if c in self.vocab] + [0], self.voices[voice])
 
-    def synthesize(self, text, voice="minh_quan"):
+    def synthesize(self, text, voice="hai_dang"):
         return np.concatenate(list(self.stream(text, voice)))
 
 
@@ -46,7 +48,7 @@ if __name__ == "__main__":
 
     if len(sys.argv) < 3:
         sys.exit(__doc__)
-    text, out, voice, size = (sys.argv[1:] + ["minh_quan", "int8"][len(sys.argv) - 3 :])[:4]
+    text, out, voice, size = (sys.argv[1:] + ["hai_dang", "int8"][len(sys.argv) - 3 :])[:4]
     tts = VietTiny(f"viettiny_{size}.onnx")
     t = time.perf_counter()
     w = tts.synthesize(text, voice)

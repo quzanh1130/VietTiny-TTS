@@ -47,6 +47,9 @@ runs/
 !/models/viettiny/voices/
 !/models/viettiny/voices/*.bin
 
+# Letters -> sounds for words that are in no list (0.75 MB)
+!/web/letters.onnx
+
 # Local tools
 /.playwright-mcp/
 /release/

@@ -8,7 +8,7 @@ This project is a modified version of Chotu-TTS v0.3 by KingNish
 It is an independent project, not affiliated with or endorsed by the authors named here.
 
 Changes from Chotu-TTS v0.3
-- The weights were fine-tuned from the English KingNish/Chotu-TTS-v0.3 weights for Vietnamese, with eight new voices.
+- The weights were fine-tuned from the English KingNish/Chotu-TTS-v0.3 weights for Vietnamese and English, with 24 new voices.
   The acoustic model keeps its architecture, with a longer encoder look-ahead.
 - src/chotu_tts/models/neural_vocoder.py: new neural vocoder, trained from scratch, replacing the original one
   in the released model; training/export_neural.py exports it.
@@ -20,8 +20,13 @@ Changes from Chotu-TTS v0.3
 - README.md replaced; the automatic release and PyPI publishing workflows removed.
 
 Third-party work
-- VieNeu-TTS v3 Turbo (Apache License 2.0): its preset voices produced all Vietnamese training speech.
-- sea-g2p (Apache License 2.0): Vietnamese text normalization and phonemes; installed separately.
-  web/lexicon.txt.gz holds pronunciations read off it.
+- VieNeu-TTS v3 Turbo (Apache License 2.0): its preset voices produced all training speech.
+- sea-g2p (Apache License 2.0): Vietnamese text normalization and phonemes, used to prepare the training data.
+  web/lexicon.txt.gz holds pronunciations read off it, and web/letters.onnx was trained on them.
 - SymSpell (MIT License): its word frequency list selected the English words in web/lexicon.txt.gz.
+- pyvi (MIT License): split the text from which the Vietnamese compound words in web/lexicon.txt.gz were counted.
+- WikipediaHomographData by Google (Apache License 2.0): trained the table that picks between two readings of an
+  English word, in web/lexicon.txt.gz.
+- Tatoeba (CC BY 2.0 FR, https://tatoeba.org) and the FLEURS training set by Google (CC BY 4.0): English sentences
+  read by the teacher voices as training speech. The sentences are not redistributed here.
 - onnxruntime-web (MIT License): loaded from cdn.jsdelivr.net by web/index.html.

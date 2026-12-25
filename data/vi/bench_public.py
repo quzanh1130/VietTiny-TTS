@@ -2,7 +2,7 @@
 
 python data/vi/bench_public.py pick test.tsv prompts-test.txt.gz > bench.json    # 100 sentences from each set, none sharing text with datasets/
 python data/vi/bench_public.py say bench.json out/minh_quan minh_quan            # or fill the folder with <id>.wav from any other TTS
-python data/vi/bench_public.py score bench.json gipformer_dir out/minh_quan ...  # needs `pip install sherpa-onnx`
+python data/vi/bench_public.py score bench.json gipformer_dir out/minh_quan ...  # needs `pip install sherpa-onnx sea-g2p`
 
 test.tsv: google/fleurs data/vi_vn; prompts-test.txt.gz: AILAB-VNUHCM/vivos; gipformer_dir: g-group-ai-lab/gipformer1.5-68M-rnnt.
 A sentence counts at most 100% wrong, so one recognizer hiccup cannot dominate.

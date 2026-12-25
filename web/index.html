@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VietTiny-TTS: gõ chữ, nghe giọng đọc</title>
-<meta name="description" content="Giọng đọc tiếng Việt 4,97 MB, chạy ngay trong trình duyệt. Chữ bạn gõ không gửi đi đâu.">
+<meta name="description" content="Giọng đọc tiếng Việt và tiếng Anh 4,97 MB, chạy ngay trong trình duyệt. Chữ bạn gõ không gửi đi đâu.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27><path d=%27M2 6v4h3l4 4V2L5 6zM11 5v6M13.5 3v10%27 fill=%27%231d6b45%27 stroke=%27%231d6b45%27/></svg>">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f7f8f5,#141714);--card:light-dark(#fff,#1d221e);--ink:light-dark(#1c241e,#e6ece7);--mut:light-dark(#566259,#9fada3);--line:light-dark(#d3dad1,#3a443d);--acc:light-dark(#1d6b45,#7fd0a3);--on:light-dark(#fff,#10231a);--bad:light-dark(#a3261d,#ff9d92)}
@@ -18,16 +18,14 @@ button{font:inherit;cursor:pointer;border-radius:8px}.go{width:100%;padding:12px
 h2{font-size:1.1rem;margin:28px 0 10px}details{margin-top:12px}summary{cursor:pointer}#said{overflow-wrap:anywhere}[hidden]{display:none!important}
 </style></head><body><main>
 <h1>VietTiny-TTS</h1>
-<p>Giọng đọc tiếng Việt chỉ 4,97 MB, chạy ngay trong trình duyệt của bạn. Chữ bạn gõ không gửi đi đâu cả.</p>
-<p class="m">Bản v0.2: tiếng mềm hơn, đọc được nhiều từ tiếng Anh thông dụng. Tên riêng nước ngoài và từ tiếng Anh lạ còn hay sai.</p>
+<p>Giọng đọc tiếng Việt và tiếng Anh chỉ 4,97 MB, chạy ngay trong trình duyệt của bạn. Chữ bạn gõ không gửi đi đâu cả.</p>
+<p class="m">Bản v0.3: 24 giọng, đọc được cả câu tiếng Anh. Đọc đoạn dài còn hơi đều, tên riêng nước ngoài có thể sai.</p>
 <form id="f">
   <div class="top"><label for="text">Văn bản</label><span class="m" id="count"></span></div>
   <textarea id="text" maxlength="1000">Xin chào, mình là một giọng đọc tiếng Việt rất nhỏ. Hôm nay bạn thế nào?</textarea>
   <div class="row">
     <div><label for="voice">Giọng</label><select id="voice">
-      <optgroup label="Miền Bắc"><option value="minh_quan">Minh Quân (nam)</option><option value="truc_ly">Trúc Ly (nữ)</option><option value="ngoc_huyen">Ngọc Huyền (nữ)</option><option value="hai_dang">Hải Đăng (nam)</option></optgroup>
-      <optgroup label="Miền Trung"><option value="quang_son">Quang Sơn (nam)</option><option value="ngoc_tran">Ngọc Trân (nữ)</option></optgroup>
-      <optgroup label="Miền Nam"><option value="thai_son">Thái Sơn (nam)</option><option value="thuc_doan">Thục Đoan (nữ)</option></optgroup></select></div>
+      <optgroup label="Miền Bắc"><option value="truc_ly">Trúc Ly (nữ)</option><option value="ngoc_huyen">Ngọc Huyền (nữ)</option><option value="hai_dang" selected>Hải Đăng (nam)</option><option value="adam_bua">Adam bựa (nam)</option><option value="thien_minh">Thiện Minh (nam)</option><option value="mai_anh">Mai Anh (nữ)</option><option value="thien_tam_duc">Thiền Tâm Đức (nam)</option><option value="minh_duc">Minh Đức (nam)</option><option value="pham_tuyen">Phạm Tuyên (nam)</option><option value="xuan_vinh">Xuân Vĩnh (nam)</option><option value="thanh_binh">Thanh Bình (nam)</option><option value="ngoc_linh">Ngọc Linh (nữ)</option><option value="doan_trang">Đoan Trang (nữ)</option><option value="quynh_anh">Quỳnh Anh (nữ)</option><option value="quoc_tuan">Quốc Tuấn (nam)</option></optgroup><optgroup label="Miền Trung"><option value="quang_son">Quang Sơn (nam)</option><option value="ngoc_tran">Ngọc Trân (nữ)</option></optgroup><optgroup label="Miền Nam"><option value="thai_son">Thái Sơn (nam)</option><option value="thuc_doan">Thục Đoan (nữ)</option><option value="thuy_dung">Thùy Dung (nữ)</option><option value="minh_triet">Minh Triết (nam)</option><option value="my_duyen">Mỹ Duyên (nữ)</option><option value="duc_tri">Đức Trí (nam)</option><option value="kim_thanh">Kim Thanh (nữ)</option></optgroup></select></div>
     <div><label for="model">Bản model</label><select id="model"><option value="viettiny_int8.onnx">4,97 MB</option><option value="viettiny_fp32.onnx">19,2 MB, không nén</option></select></div>
   </div>
   <button class="go" id="go" disabled>Đang tải model…</button>
@@ -37,10 +35,11 @@ h2{font-size:1.1rem;margin:28px 0 10px}details{margin-top:12px}summary{cursor:po
 </form>
 <h2>Câu mẫu</h2>
 <div class="ex" id="ex">
-  <button data-v="minh_quan">Chiều nay trời mát, mình đi dạo quanh hồ rồi ghé quán quen uống cà phê nhé?</button>
+  <button data-v="thien_minh">Chiều nay trời mát, mình đi dạo quanh hồ rồi ghé quán quen uống cà phê nhé?</button>
   <button data-v="truc_ly">Dạ, em chào chị, em gọi từ bộ phận chăm sóc khách hàng ạ.</button>
   <button data-v="hai_dang">Ngày 24/12, giá vé là 250.000đ, khởi hành lúc 7h30.</button>
   <button data-v="ngoc_huyen">Chào anh, em gửi link họp online qua email rồi, anh check giúp em nhé.</button>
+  <button data-v="mai_anh">I read it yesterday, and I would like to read it again tomorrow.</button>
   <button data-v="thuc_doan">Phở bò, bún chả, bánh cuốn, chè sen, món nào cũng thơm phức.</button>
 </div>
 <h2>Thông tin thêm</h2>
@@ -75,7 +74,7 @@ async function read() {
   try {
     wait("Đang tải model…");
     const m = await engine();
-    if (!m.phonemes(text).length) return say("Không có chữ nào đọc được.", true);
+    if (!(await m.phonemes(text)).length) return say("Không có chữ nào đọc được.", true);
     wait("Đang đọc…"); say("");
     await m.voice($("voice").value);
     const t = performance.now();
