@@ -104,6 +104,7 @@ def main():
     ap.add_argument("--prior-end", type=float, default=0.0)
     ap.add_argument("--ignore-tones", action="store_true",
                     help="Judge clips on syllables without tones: Whisper hears Central tones as other Northern ones")
+    ap.add_argument("--foreign", action="store_true", help="Keep sentences that contain non-Vietnamese words")
     ap.add_argument("--init", help="Start from this aligner (e.g. another voice's), so little data is enough")
     a = ap.parse_args()
     torch.manual_seed(0)
@@ -116,7 +117,7 @@ def main():
     fb = torchaudio.transforms.MelSpectrogram(SR, 1024, hop_length=HOP, n_mels=80, power=1.0).cuda()
     data, bad = [], 0
     for r in map(json.loads, open(f"{a.dir}/text.jsonl", encoding="utf-8")):
-        if ser.get(r["id"], 9) > a.max_ser or not all_vietnamese(r["text"]) or any(c not in vocab for c in r["phonemes"]):
+        if ser.get(r["id"], 9) > a.max_ser or not (a.foreign or all_vietnamese(r["text"])) or any(c not in vocab for c in r["phonemes"]):
             bad += 1
             continue
         w, _ = sf.read(f"{a.dir}/wavs/{r['id']}.wav", dtype="float32")

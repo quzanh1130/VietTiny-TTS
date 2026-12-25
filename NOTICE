@@ -9,10 +9,12 @@ It is an independent project, not affiliated with or endorsed by the authors nam
 
 Changes from Chotu-TTS v0.3
 - The weights were fine-tuned from the English KingNish/Chotu-TTS-v0.3 weights for Vietnamese, with eight new voices.
-  The network architecture is unchanged.
+  The acoustic model keeps its architecture, with a longer encoder look-ahead.
+- src/chotu_tts/models/neural_vocoder.py: new neural vocoder, trained from scratch, replacing the original one
+  in the released model; training/export_neural.py exports it.
 - training/train.py: options --train-voices, --w-latent, --model-config.
 - training/train_vocoder.py: options --freeze-predictor, --gt-pitch, --gt-feature-prob, --w-mod,
-  --disc-warmup-steps, --voc-config, and more --disc-size presets.
+  --disc-warmup-steps, --voc-config, more --disc-size presets, and support for the new vocoder.
 - training/discriminators.py: "fast" and "large" presets.
 - data/vi: Vietnamese text selection, data generation, alignment, evaluation and inference (new).
 - README.md replaced; the automatic release and PyPI publishing workflows removed.

@@ -27,7 +27,8 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from chotu_tts.models.v03 import ChotuV03Predictor, ChotuV03Vocoder
+from chotu_tts.models.neural_vocoder import build_vocoder
+from chotu_tts.models.v03 import ChotuV03Predictor
 from training.config import TrainConfig, lr_scale
 from training.dataset import HOP_80HZ, build_vocoder_batch, load_manifest
 from training.discriminators import (
@@ -292,7 +293,7 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     predictor = ChotuV03Predictor(pred_model_cfg).to(args.device).train()
-    voc = ChotuV03Vocoder(voc_model_cfg).to(args.device).train()
+    voc = build_vocoder(voc_model_cfg).to(args.device).train()
     if args.disc_size == "small":
         disc = CombinedDiscriminators(
             periods=(2, 3),

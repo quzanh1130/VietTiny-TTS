@@ -2,7 +2,7 @@
 import { loadG2P } from "./g2p.js";
 
 export const SAMPLE_RATE = 24000;
-const LOOKAHEAD = 8, VOICE_DIM = 224, PAUSE = 0.2;
+const LOOKAHEAD = 160, PAUSE = 0.2; // the encoder sees the rest of the sentence
 
 async function bytes(url) {
   const r = await fetch(url);
@@ -12,7 +12,7 @@ async function bytes(url) {
 
 export class VietTiny {
   /** ort: the onnxruntime-web module. base: folder with the model files. */
-  static async load(ort, { base = "./", model = "viettiny_int8_min.onnx", g2p = null } = {}) {
+  static async load(ort, { base = "./", model = "viettiny_int8.onnx", g2p = null } = {}) {
     const t = new VietTiny();
     const [m, vocab, g] = await Promise.all([bytes(base + model), fetch(base + "vocab.json").then((r) => r.json()), g2p || loadG2P(base + "lexicon.txt.gz")]);
     Object.assign(t, { ort, base, vocab, g2p: g, voices: new Map(), session: await ort.InferenceSession.create(m, { executionProviders: ["wasm"] }) });
@@ -25,7 +25,7 @@ export class VietTiny {
   async voice(slug) {
     if (!this.voices.has(slug)) {
       const b = await bytes(`${this.base}voices/${slug}.bin`);
-      this.voices.set(slug, new this.ort.Tensor("float32", new Float32Array(b.buffer), [1, VOICE_DIM]));
+      this.voices.set(slug, new this.ort.Tensor("float32", new Float32Array(b.buffer), [1, b.byteLength / 4]));
     }
     return this.voices.get(slug);
   }

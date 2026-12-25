@@ -1,6 +1,6 @@
 """VietTiny-TTS: Vietnamese synthesis with the exported ONNX model.
 
-python data/vi/say.py "Xin chào các bạn!" out.wav [voice] [int8_min|int8|fp32]     # voices: see voices.py
+python data/vi/say.py "Xin chào các bạn!" out.wav [voice] [int8|fp32]     # voices: see voices.py
 """
 import json, sys, time
 from pathlib import Path
@@ -18,11 +18,12 @@ D = ROOT / "models/viettiny"
 class VietTiny:
     sample_rate = 24000
 
-    def __init__(self, model="viettiny_int8_min.onnx", root=D, lookahead=8):
+    def __init__(self, model="viettiny_int8.onnx", root=D):
         root = Path(root)
         if not (root / model).exists():
             raise FileNotFoundError(f"{root / model} not found: download the weights first, see README.md")
-        self.b = OnnxBackend(root / model, root / "vocab.json", lookahead=lookahead)
+        # The encoder sees up to 160 phonemes ahead, so intonation can follow the end of the sentence.
+        self.b = OnnxBackend(root / model, root / "vocab.json", lookahead=160)
         self.vocab = json.loads((root / "vocab.json").read_text(encoding="utf-8"))
         self.voices = {f.stem: np.fromfile(f, np.float32)[None] for f in sorted((root / "voices").glob("*.bin"))}
         self.norm, self.g2p = Normalizer(), G2P()
@@ -45,7 +46,7 @@ if __name__ == "__main__":
 
     if len(sys.argv) < 3:
         sys.exit(__doc__)
-    text, out, voice, size = (sys.argv[1:] + ["minh_quan", "int8_min"][len(sys.argv) - 3 :])[:4]
+    text, out, voice, size = (sys.argv[1:] + ["minh_quan", "int8"][len(sys.argv) - 3 :])[:4]
     tts = VietTiny(f"viettiny_{size}.onnx")
     t = time.perf_counter()
     w = tts.synthesize(text, voice)
