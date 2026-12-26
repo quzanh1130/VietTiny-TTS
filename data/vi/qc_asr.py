@@ -51,7 +51,7 @@ with open(qc, "a", encoding="utf-8") as f:
             x.append(torchaudio.functional.resample(torch.from_numpy(w), sr, 16000).numpy())
         feat = proc(x, sampling_rate=16000, return_tensors="pt").input_features.cuda().half()
         with torch.no_grad():
-            out = model.generate(feat, language=a.language, task="transcribe", max_new_tokens=100)
+            out = model.generate(feat, language=a.language, task="transcribe", max_new_tokens=220)
         for r, h, w in zip(b, proc.batch_decode(out, skip_special_tokens=True), x):
             ref = words(r["text"])
             e = edits(ref, words(h))

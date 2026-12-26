@@ -2,6 +2,8 @@
 
 Same calling convention as export_onnx.py (phoneme_chunk, voice_vec, commit_len, states -> audio_chunk, new_*), with
   voice_vec [1, voice_dim + 128]: predictor voice followed by the vocoder's speaker vector.
+  hint [1, C, enc_dim], log_dur [1, C]: the same positions of the outputs of <prefix>_rhythm.onnx (phonemes [1, P] of the whole
+  passage, voice_vec -> hint, log_dur), which reads the text once before the audio starts.
 The encoder looks far ahead, so pass the rest of the sentence as look-ahead (160 phonemes makes the result exact).
 
 PYTHONPATH=src:. python training/export_neural.py --predictor pred.pt --vocoder voc.pt --vocab vocab.json --voices a,b,.. --out-dir out
@@ -29,8 +31,18 @@ VOC_AHEAD = 7  # 80 Hz frames after the committed ones that the vocoder needs
 DEC_AHEAD = 16 + VOC_AHEAD  # 4 decoder loops x 4 frames, on top of that
 R = 30  # N_FFT = R * R
 STATES = ["enc_kv", "dec_kv", "enc_pos", "dec_pos", "feat_buf", "stem_buf", "conv_buf", "phase_state", "pulse_buf", "noise_buf", "ola_buf"]
-INPUTS = ["phoneme_chunk", "voice_vec", "commit_len"] + STATES
+TEXT = ["hint", "log_dur"]  # what the rhythm network says about the phonemes of this chunk
+INPUTS = ["phoneme_chunk", "voice_vec", "commit_len"] + TEXT + STATES
 OUTPUTS = ["audio_chunk"] + [f"new_{s}" for s in STATES]
+
+
+class TextRhythm(nn.Module):
+    def __init__(self, pred: ChotuV03Predictor) -> None:
+        super().__init__()
+        self.net, self.dim = pred.rhythm.eval(), pred.enc_dim
+
+    def forward(self, phonemes, voice_vec):
+        return self.net(phonemes, voice_vec[:, : self.dim])
 
 
 class StreamingVietTiny(nn.Module):
@@ -39,6 +51,7 @@ class StreamingVietTiny(nn.Module):
         self.pred, self.voc, self.noise = pred.eval(), voc.eval(), noise
         self.voice_dim = pred.voice_dim
         del self.pred.voice_table
+        self.pred.rhythm = None
         n = np.arange(R)
         a, tw = 2 * np.pi * np.outer(n, n) / R, 2 * np.pi * np.outer(n, n) / N_FFT
         for k, v in {"dft_re": np.cos(a), "dft_im": -np.sin(a), "tw_re": np.cos(tw), "tw_im": -np.sin(tw)}.items():
@@ -79,13 +92,14 @@ class StreamingVietTiny(nn.Module):
         re, im = torch.cat([re, re[..., self.conj]], -1), torch.cat([im, -im[..., self.conj]], -1)
         return self._dft(re, -im)[0] / N_FFT  # real part of the inverse = Re(DFT(conj x)) / N
 
-    def forward(self, phoneme_chunk, voice_vec, commit_len, enc_kv, dec_kv, enc_pos, dec_pos, feat_buf, stem_buf, conv_buf, phase, pulse_buf, noise_buf, ola_buf):
+    def forward(self, phoneme_chunk, voice_vec, commit_len, hint, log_dur, enc_kv, dec_kv, enc_pos, dec_pos, feat_buf, stem_buf, conv_buf, phase, pulse_buf, noise_buf, ola_buf):
         p, v = self.pred, self.voc
         ids = phoneme_chunk.clamp(0, p.pad_id)
         c = commit_len.reshape(1)
         dec_spk, voc_spk = voice_vec[:, p.enc_dim : self.voice_dim], voice_vec[:, self.voice_dim :]
         enc, enc_kv, new_enc_pos = _looped_block_forward_step(p.encoder, p.emb(ids) + voice_vec[:, None, : p.enc_dim], enc_kv, enc_pos, c)
-        durs = torch.clamp(torch.round(torch.exp(torch.clamp(p.dur_head(enc).squeeze(-1)[0], 0.0, 4.5))), min=1.0).to(torch.int64)
+        enc = enc + hint
+        durs = torch.clamp(torch.round(torch.exp(torch.clamp(log_dur[0], 0.0, 4.5))), min=1.0).to(torch.int64)
         ends = torch.cumsum(durs, 0)
         starts = ends - durs
         t = ends[c[0] - 1]
@@ -211,11 +225,17 @@ def main() -> None:
         index[name] = {"id": i, "file": f"{name}.bin", "dim": table.shape[1], "bytes": 4 * table.shape[1]}
     (out / "voices/index.json").write_text(json.dumps(index, indent=2), encoding="utf-8")
     shutil.copyfile(a.vocab, out / "vocab.json")
+    rhythm, small = out / "raw_rhythm.onnx", out / f"{a.prefix}_rhythm.onnx"
+    with torch.no_grad():
+        torch.onnx.export(TextRhythm(p), (torch.randint(1, 100, (1, 40)), table[:1]), str(rhythm), input_names=["phonemes", "voice_vec"], output_names=TEXT,
+                          dynamic_axes={"phonemes": {1: "len"}, "hint": {1: "len"}, "log_dur": {1: "len"}}, opset_version=17, dynamo=False)
+    quantize(rhythm, small, set(), {"net.emb.weight"})
+    rhythm.unlink()
     net = StreamingVietTiny(p, v).eval()
     raw, fp32 = out / "raw.onnx", out / f"{a.prefix}_fp32.onnx"
     with torch.no_grad():
-        torch.onnx.export(net, (torch.randint(1, 100, (1, 40)), table[:1], torch.tensor([8]), *net.init_states()), str(raw), input_names=INPUTS,
-                          output_names=OUTPUTS, dynamic_axes={"phoneme_chunk": {1: "chunk_len"}, "audio_chunk": {1: "audio_len"}},
+        torch.onnx.export(net, (torch.randint(1, 100, (1, 40)), table[:1], torch.tensor([8]), torch.zeros(1, 40, p.enc_dim), torch.zeros(1, 40), *net.init_states()), str(raw), input_names=INPUTS,
+                          output_names=OUTPUTS, dynamic_axes={"phoneme_chunk": {1: "chunk_len"}, "hint": {1: "chunk_len"}, "log_dur": {1: "chunk_len"}, "audio_chunk": {1: "audio_len"}},
                           opset_version=17, do_constant_folding=True, dynamo=False)
     print(dedup_and_optimize_onnx(raw, fp32))
     raw.unlink()

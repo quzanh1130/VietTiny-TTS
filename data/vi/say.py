@@ -15,16 +15,30 @@ from g2p import G2P  # noqa: E402
 D = ROOT / "models/viettiny"
 ALIAS = {"minh_quan": "hai_dang"}  # the same VieNeu voice under an older name, listed twice in v0.2
 
+PASSAGE, PAUSE = 330, 0.2  # phonemes read in one go, as in the training passages; seconds between two passages
+
+
+def passages(sentences):
+    """Join neighbouring sentences, so that the voice reads on from one to the next."""
+    out = []
+    for s in sentences:
+        if out and len(out[-1]) + 1 + len(s) <= PASSAGE:
+            out[-1] += " " + s
+        else:
+            out.append(s)
+    return out
+
 
 class VietTiny:
     sample_rate = 24000
 
     def __init__(self, model="viettiny_int8.onnx", root=D):
         root = Path(root)
-        if not (root / model).exists():
-            raise FileNotFoundError(f"{root / model} not found: download the weights first, see README.md")
+        for f in (root / model, root / "viettiny_rhythm.onnx"):
+            if not f.exists():
+                raise FileNotFoundError(f"{f} not found: download the weights first, see README.md")
         # The encoder sees up to 160 phonemes ahead, so intonation can follow the end of the sentence.
-        self.b = OnnxBackend(root / model, root / "vocab.json", lookahead=160)
+        self.b = OnnxBackend(root / model, root / "vocab.json", lookahead=160, rhythm_path=root / "viettiny_rhythm.onnx")
         self.vocab = json.loads((root / "vocab.json").read_text(encoding="utf-8"))
         self.voices = {f.stem: np.fromfile(f, np.float32)[None] for f in sorted((root / "voices").glob("*.bin"))}
         self.g2p = G2P(root if (root / "lexicon.txt.gz").exists() else ROOT / "web")
@@ -34,8 +48,10 @@ class VietTiny:
         voice = voice if voice in self.voices else ALIAS.get(voice, voice)
         if voice not in self.voices:
             raise ValueError(f"unknown voice {voice!r}, choose one of: {', '.join(self.voices)}")
-        ph = " ".join(self.g2p(text))
-        yield from self.b._synth_ids([0] + [self.vocab[c] for c in ph if c in self.vocab] + [0], self.voices[voice])
+        for i, ph in enumerate(passages(self.g2p(text))):
+            if i:
+                yield np.zeros(int(self.sample_rate * PAUSE), np.float32)
+            yield from self.b._synth_ids([0] + [self.vocab[c] for c in ph if c in self.vocab] + [0], self.voices[voice])
 
     def synthesize(self, text, voice="hai_dang"):
         return np.concatenate(list(self.stream(text, voice)))

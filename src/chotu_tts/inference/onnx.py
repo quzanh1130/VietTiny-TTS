@@ -10,7 +10,7 @@ from chotu_tts.cli.config import SAMPLE_RATE
 from chotu_tts.cli.textnorm import text_to_phoneme_ids
 from chotu_tts.cli.voices import load_voice
 
-_FIXED_INPUTS = {"phoneme_chunk", "voice_vec", "commit_len"}
+_FIXED_INPUTS = {"phoneme_chunk", "voice_vec", "commit_len", "hint", "log_dur"}
 
 
 def _require_ort():
@@ -35,6 +35,7 @@ class OnnxBackend(Backend):
         chunk_size: int = 2,
         lookahead: int = 2,
         chunk_growth: int = 8,
+        rhythm_path: str | Path | None = None,
     ):
         if chunk_size <= 0:
             raise ValueError("chunk_size must be > 0")
@@ -51,6 +52,12 @@ class OnnxBackend(Backend):
         self.lookahead = lookahead
         self.chunk_growth = chunk_growth
         self.sess = ort.InferenceSession(self.model_path, providers=providers or ["CPUExecutionProvider"])
+        # Models with a rhythm network read the whole text once before the audio starts.
+        self.rhythm = None
+        if rhythm_path:
+            opt = ort.SessionOptions()
+            opt.intra_op_num_threads = 1  # a second pool of waiting threads would slow the main session down
+            self.rhythm = ort.InferenceSession(str(rhythm_path), opt, providers=providers or ["CPUExecutionProvider"])
         self._input_meta = list(self.sess.get_inputs())
         self._output_names = [o.name for o in self.sess.get_outputs()]
         self._state_names = [inp.name for inp in self._input_meta if inp.name not in _FIXED_INPUTS]
@@ -74,6 +81,10 @@ class OnnxBackend(Backend):
     def _synth_ids(self, ids: list[int], voice_vec: np.ndarray) -> Iterator[np.ndarray]:
         states = self._init_states()
         pos = 0
+        text = {}
+        if self.rhythm is not None:
+            hint, log_dur = self.rhythm.run(["hint", "log_dur"], {"phonemes": np.array([ids], dtype=np.int64), "voice_vec": voice_vec})
+            text = {"hint": hint, "log_dur": log_dur}
         # Adaptive chunking: small first chunks for low TTFA, then grow by
         # chunk_growth each step for throughput. Starts per call, so repeated
         # synthesize() calls always begin fresh at self.chunk_size.
@@ -92,6 +103,7 @@ class OnnxBackend(Backend):
                     "phoneme_chunk": chunk_ids,
                     "voice_vec": voice_vec,
                     "commit_len": np.array([commit], dtype=np.int64),
+                    **{k: v[:, pos : pos + len(window)] for k, v in text.items()},
                     **states,
                 },
             )

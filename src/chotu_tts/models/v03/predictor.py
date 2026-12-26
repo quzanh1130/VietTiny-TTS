@@ -19,6 +19,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from .rhythm import Rhythm
+
 N_POS_FEAT = 6  # frac, frac^2, pos_start, pos_end, log_dur, stream_pos
 
 
@@ -341,6 +343,10 @@ class ChotuV03Predictor(nn.Module):
             nn.Linear(32, 1),
         )
 
+        # Optional: a network over the whole text that takes over the lengths and adds to the encoder output.
+        self.rhythm_cfg = c.get("rhythm")
+        self.rhythm = Rhythm(self.vocab_size, self.enc_dim, self.enc_dim, **self.rhythm_cfg) if self.rhythm_cfg else None
+
         self.dec_in = nn.Linear(self.enc_dim + N_POS_FEAT, self.dec_dim)
         self.dec_spk_proj = nn.Linear(self.dec_spk_dim, self.dec_dim)
         self.dec_film = nn.Sequential(
@@ -388,6 +394,7 @@ class ChotuV03Predictor(nn.Module):
             "n_bap": self.n_bap,
             "n_latent": self.n_latent,
             "frame_rate_hz": 80,
+            **({"rhythm": self.rhythm_cfg} if self.rhythm_cfg else {}),
         }
 
     # -- voice helpers -----------------------------------------------------
@@ -405,11 +412,7 @@ class ChotuV03Predictor(nn.Module):
     def encode_phonemes(
         self, ids: torch.Tensor, speaker_id: torch.Tensor, p_mask: torch.Tensor | None = None
     ) -> tuple[torch.Tensor, torch.Tensor]:
-        x = self.emb(ids) + self.get_enc_spk(speaker_id).unsqueeze(1)
-        if p_mask is not None:
-            x = x * p_mask.unsqueeze(-1)
-        enc = self.encoder(x, mask=p_mask, film=None)
-        return enc, self.dur_head(enc).squeeze(-1)
+        return self.encode_phonemes_voice(ids, self.get_enc_spk(speaker_id), p_mask)
 
     def encode_phonemes_voice(
         self, ids: torch.Tensor, enc_spk: torch.Tensor, p_mask: torch.Tensor | None = None
@@ -418,6 +421,9 @@ class ChotuV03Predictor(nn.Module):
         if p_mask is not None:
             x = x * p_mask.unsqueeze(-1)
         enc = self.encoder(x, mask=p_mask, film=None)
+        if self.rhythm is not None:
+            hint, log_dur = self.rhythm(ids, enc_spk, p_mask)
+            return enc + hint, log_dur
         return enc, self.dur_head(enc).squeeze(-1)
 
     @staticmethod

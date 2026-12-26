@@ -10,6 +10,8 @@ It is an independent project, not affiliated with or endorsed by the authors nam
 Changes from Chotu-TTS v0.3
 - The weights were fine-tuned from the English KingNish/Chotu-TTS-v0.3 weights for Vietnamese and English, with 24 new voices.
   The acoustic model keeps its architecture, with a longer encoder look-ahead.
+- src/chotu_tts/models/v03/rhythm.py: new network that reads the whole passage and sets phoneme lengths and pauses;
+  predictor.py, inference/onnx.py and training/export_neural.py use it.
 - src/chotu_tts/models/neural_vocoder.py: new neural vocoder, trained from scratch, replacing the original one
   in the released model; training/export_neural.py exports it.
 - training/train.py: options --train-voices, --w-latent, --model-config.
@@ -29,4 +31,6 @@ Third-party work
   English word, in web/lexicon.txt.gz.
 - Tatoeba (CC BY 2.0 FR, https://tatoeba.org) and the FLEURS training set by Google (CC BY 4.0): English sentences
   read by the teacher voices as training speech. The sentences are not redistributed here.
+- Vietnamese Wikisource (texts out of copyright) and Vietnamese Wikipedia (CC BY-SA): passages read by the teacher
+  voices as training speech. The texts are not redistributed here.
 - onnxruntime-web (MIT License): loaded from cdn.jsdelivr.net by web/index.html.

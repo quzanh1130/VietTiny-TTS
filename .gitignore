@@ -43,6 +43,7 @@ runs/
 # Released model: only the compressed file lives in the repo, the rest goes to Hugging Face
 /models/viettiny/*
 !/models/viettiny/viettiny_int8.onnx
+!/models/viettiny/viettiny_rhythm.onnx
 !/models/viettiny/vocab.json
 !/models/viettiny/voices/
 !/models/viettiny/voices/*.bin

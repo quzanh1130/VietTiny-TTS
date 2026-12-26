@@ -2,7 +2,9 @@
 import { loadG2P } from "./g2p.js";
 
 export const SAMPLE_RATE = 24000;
-const LOOKAHEAD = 160, PAUSE = 0.2; // the encoder sees the rest of the sentence
+const LOOKAHEAD = 160, PAUSE = 0.2; // the encoder sees the rest of the sentence; seconds between two passages
+const PASSAGE = 330; // phonemes read in one go, as in the training passages
+const VERSION = "?v=0.4"; // so that a cached older model is never mixed with this code
 
 async function bytes(url) {
   const r = await fetch(url);
@@ -14,17 +16,18 @@ export class VietTiny {
   /** ort: the onnxruntime-web module. base: folder with the model files. */
   static async load(ort, { base = "./", model = "viettiny_int8.onnx", g2p = null } = {}) {
     const t = new VietTiny();
-    const [m, vocab, g] = await Promise.all([bytes(base + model), fetch(base + "vocab.json").then((r) => r.json()), g2p || loadG2P(base + "lexicon.txt.gz", ort, base + "letters.onnx")]);
-    Object.assign(t, { ort, base, vocab, g2p: g, voices: new Map(), session: await ort.InferenceSession.create(m, { executionProviders: ["wasm"] }) });
-    // Recurrent state: every input beyond the three below, starting at zero.
-    t.states = t.session.inputNames.filter((n) => !["phoneme_chunk", "voice_vec", "commit_len"].includes(n));
+    const [m, r, vocab, g] = await Promise.all([bytes(base + model + VERSION), bytes(base + "viettiny_rhythm.onnx" + VERSION), fetch(base + "vocab.json" + VERSION).then((r) => r.json()), g2p || loadG2P(base + "lexicon.txt.gz", ort, base + "letters.onnx")]);
+    const open = (x) => ort.InferenceSession.create(x, { executionProviders: ["wasm"] });
+    Object.assign(t, { ort, base, vocab, g2p: g, voices: new Map(), session: await open(m), rhythm: await open(r) });
+    // Recurrent state: every input beyond the five below, starting at zero.
+    t.states = t.session.inputNames.filter((n) => !["phoneme_chunk", "voice_vec", "commit_len", "hint", "log_dur"].includes(n));
     t.meta = Object.fromEntries((t.session.inputMetadata || []).map((x) => [x.name, x]));
     return t;
   }
 
   async voice(slug) {
     if (!this.voices.has(slug)) {
-      const b = await bytes(`${this.base}voices/${slug}.bin`);
+      const b = await bytes(`${this.base}voices/${slug}.bin${VERSION}`);
       this.voices.set(slug, new this.ort.Tensor("float32", new Float32Array(b.buffer), [1, b.byteLength / 4]));
     }
     return this.voices.get(slug);
@@ -38,13 +41,16 @@ export class VietTiny {
     }));
   }
 
-  /** One sentence of phoneme ids -> audio chunks. */
+  /** One passage of phoneme ids -> audio chunks. */
   async *ids(ids, vec) {
     const T = this.ort.Tensor;
+    const int = (x) => new T("int64", BigInt64Array.from(x, BigInt), [1, x.length]);
+    const { hint, log_dur } = await this.rhythm.run({ phonemes: int(ids), voice_vec: vec }), d = hint.dims[2]; // reads the whole text once
     let state = this.zeros(), n = 2;
     for (let pos = 0; pos < ids.length; n += 8) {
       const c = Math.min(n, ids.length - pos), w = ids.slice(pos, pos + c + LOOKAHEAD);
-      const out = await this.session.run({ ...state, voice_vec: vec, phoneme_chunk: new T("int64", BigInt64Array.from(w, BigInt), [1, w.length]), commit_len: new T("int64", BigInt64Array.of(BigInt(c)), [1]) });
+      const text = { hint: new T("float32", hint.data.slice(pos * d, (pos + w.length) * d), [1, w.length, d]), log_dur: new T("float32", log_dur.data.slice(pos, pos + w.length), [1, w.length]) };
+      const out = await this.session.run({ ...state, ...text, voice_vec: vec, phoneme_chunk: int(w), commit_len: new T("int64", BigInt64Array.of(BigInt(c)), [1]) });
       state = Object.fromEntries(this.states.map((k) => [k, out[`new_${k}`] || state[k]]));
       pos += c;
       yield out[this.session.outputNames[0]].data;
@@ -56,9 +62,19 @@ export class VietTiny {
     return this.g2p.sentences(text).map((s) => this.g2p.phonemize(s)).filter((p) => /[^\s,.?!]/.test(p));
   }
 
+  /** Join neighbouring sentences, so that the voice reads on from one to the next. */
+  static passages(sentences) {
+    const out = [], len = (s) => [...s].length;
+    for (const s of sentences) {
+      if (out.length && len(out.at(-1)) + 1 + len(s) <= PASSAGE) out[out.length - 1] += " " + s;
+      else out.push(s);
+    }
+    return out;
+  }
+
   /** Text -> Float32Array at 24 kHz. */
   async synthesize(text, slug = "hai_dang", onProgress = () => {}) {
-    const vec = await this.voice(slug), sentences = await this.phonemes(text), parts = [];
+    const vec = await this.voice(slug), sentences = VietTiny.passages(await this.phonemes(text)), parts = [];
     for (const [i, p] of sentences.entries()) {
       if (i) parts.push(new Float32Array(SAMPLE_RATE * PAUSE));
       const ids = [0, ...[...p].map((c) => this.vocab[c]).filter((x) => x !== undefined), 0];

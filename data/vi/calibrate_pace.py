@@ -28,5 +28,5 @@ ratio = lambda s: np.maximum(np.round(np.exp(np.clip(P + s, 0, 4.5))), 1).sum() 
 shift = min(np.arange(-0.4, 0.4, 0.005), key=lambda s: abs(ratio(s) - 1))
 print(f"length ratio {ratio(0):.3f} -> {ratio(shift):.3f} with shift {shift:+.3f}")
 ck[key] = {k: v.clone() for k, v in ck[key].items()}
-ck[key]["dur_head.2.bias"] += float(shift)
+ck[key]["rhythm.head.2.bias" if m.rhythm is not None else "dur_head.2.bias"] += float(shift)
 torch.save(ck, sys.argv[2])

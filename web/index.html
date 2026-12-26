@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VietTiny-TTS: gõ chữ, nghe giọng đọc</title>
-<meta name="description" content="Giọng đọc tiếng Việt và tiếng Anh 4,97 MB, chạy ngay trong trình duyệt. Chữ bạn gõ không gửi đi đâu.">
+<meta name="description" content="Giọng đọc tiếng Việt và tiếng Anh 6,1 MB, chạy ngay trong trình duyệt. Chữ bạn gõ không gửi đi đâu.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27><path d=%27M2 6v4h3l4 4V2L5 6zM11 5v6M13.5 3v10%27 fill=%27%231d6b45%27 stroke=%27%231d6b45%27/></svg>">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f7f8f5,#141714);--card:light-dark(#fff,#1d221e);--ink:light-dark(#1c241e,#e6ece7);--mut:light-dark(#566259,#9fada3);--line:light-dark(#d3dad1,#3a443d);--acc:light-dark(#1d6b45,#7fd0a3);--on:light-dark(#fff,#10231a);--bad:light-dark(#a3261d,#ff9d92)}
@@ -18,15 +18,15 @@ button{font:inherit;cursor:pointer;border-radius:8px}.go{width:100%;padding:12px
 h2{font-size:1.1rem;margin:28px 0 10px}details{margin-top:12px}summary{cursor:pointer}#said{overflow-wrap:anywhere}[hidden]{display:none!important}
 </style></head><body><main>
 <h1>VietTiny-TTS</h1>
-<p>Giọng đọc tiếng Việt và tiếng Anh chỉ 4,97 MB, chạy ngay trong trình duyệt của bạn. Chữ bạn gõ không gửi đi đâu cả.</p>
-<p class="m">Bản v0.3: 24 giọng, đọc được cả câu tiếng Anh. Đọc đoạn dài còn hơi đều, tên riêng nước ngoài có thể sai.</p>
+<p>Giọng đọc tiếng Việt và tiếng Anh chỉ 6,1 MB, chạy ngay trong trình duyệt của bạn. Chữ bạn gõ không gửi đi đâu cả.</p>
+<p class="m">Bản v0.4: 24 giọng, đọc tiếng Việt và tiếng Anh, đọc đoạn dài liền mạch hơn. Tên riêng nước ngoài có thể sai.</p>
 <form id="f">
   <div class="top"><label for="text">Văn bản</label><span class="m" id="count"></span></div>
   <textarea id="text" maxlength="1000">Xin chào, mình là một giọng đọc tiếng Việt rất nhỏ. Hôm nay bạn thế nào?</textarea>
   <div class="row">
     <div><label for="voice">Giọng</label><select id="voice">
       <optgroup label="Miền Bắc"><option value="truc_ly">Trúc Ly (nữ)</option><option value="ngoc_huyen">Ngọc Huyền (nữ)</option><option value="hai_dang" selected>Hải Đăng (nam)</option><option value="adam_bua">Adam bựa (nam)</option><option value="thien_minh">Thiện Minh (nam)</option><option value="mai_anh">Mai Anh (nữ)</option><option value="thien_tam_duc">Thiền Tâm Đức (nam)</option><option value="minh_duc">Minh Đức (nam)</option><option value="pham_tuyen">Phạm Tuyên (nam)</option><option value="xuan_vinh">Xuân Vĩnh (nam)</option><option value="thanh_binh">Thanh Bình (nam)</option><option value="ngoc_linh">Ngọc Linh (nữ)</option><option value="doan_trang">Đoan Trang (nữ)</option><option value="quynh_anh">Quỳnh Anh (nữ)</option><option value="quoc_tuan">Quốc Tuấn (nam)</option></optgroup><optgroup label="Miền Trung"><option value="quang_son">Quang Sơn (nam)</option><option value="ngoc_tran">Ngọc Trân (nữ)</option></optgroup><optgroup label="Miền Nam"><option value="thai_son">Thái Sơn (nam)</option><option value="thuc_doan">Thục Đoan (nữ)</option><option value="thuy_dung">Thùy Dung (nữ)</option><option value="minh_triet">Minh Triết (nam)</option><option value="my_duyen">Mỹ Duyên (nữ)</option><option value="duc_tri">Đức Trí (nam)</option><option value="kim_thanh">Kim Thanh (nữ)</option></optgroup></select></div>
-    <div><label for="model">Bản model</label><select id="model"><option value="viettiny_int8.onnx">4,97 MB</option><option value="viettiny_fp32.onnx">19,2 MB, không nén</option></select></div>
+    <div><label for="model">Bản model</label><select id="model"><option value="viettiny_int8.onnx">6,1 MB</option><option value="viettiny_fp32.onnx">20 MB, không nén</option></select></div>
   </div>
   <button class="go" id="go" disabled>Đang tải model…</button>
   <p id="status" role="status" class="m"></p>
@@ -47,7 +47,7 @@ h2{font-size:1.1rem;margin:28px 0 10px}details{margin-top:12px}summary{cursor:po
 <p class="m">Dựa trên <a href="https://github.com/KingNish24/chotu-tts">Chotu-TTS v0.3</a> của KingNish, giọng học từ <a href="https://github.com/pnnbao97/VieNeu-TTS">VieNeu-TTS</a>, bảng âm lấy từ <a href="https://github.com/pnnbao97/sea-g2p">sea-g2p</a>. Đây là giọng do máy tạo, vui lòng không dùng để giả mạo người khác.</p>
 </main>
 <script type="module">
-import { VietTiny, wav, SAMPLE_RATE } from "./tts.js";
+import { VietTiny, wav, SAMPLE_RATE } from "./tts.js?v=0.4";
 const V = "1.31.1", CDN = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${V}/dist/`;
 const $ = (id) => document.getElementById(id), models = new Map();
 let ort, busy = false, url;
@@ -78,7 +78,7 @@ async function read() {
     wait("Đang đọc…"); say("");
     await m.voice($("voice").value);
     const t = performance.now();
-    const a = await m.synthesize(text, $("voice").value, (i, n) => n > 1 && say(`Xong ${i}/${n} câu`));
+    const a = await m.synthesize(text, $("voice").value, (i, n) => n > 1 && say(`Xong ${i}/${n} đoạn`));
     const ms = performance.now() - t, sec = a.length / SAMPLE_RATE;
     if (url) URL.revokeObjectURL(url);
     $("audio").src = $("save").href = url = URL.createObjectURL(wav(a));
