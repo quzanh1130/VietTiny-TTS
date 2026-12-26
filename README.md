@@ -12,8 +12,8 @@ Giọng đọc tiếng Việt và tiếng Anh siêu nhỏ, chạy offline trên 
 
 ## Nghe thử
 
+file:///home/quocanh/Data/chotu-tts/release/viettiny_v0.4_24_giong.mp4
 
-https://github.com/user-attachments/assets/28500d1f-e94c-453d-ab6b-67871591693e
 
 *Video quay từ bản v0.2, 8 giọng. Giọng của bản v0.4 nghe ở trang dưới đây.*
 
