@@ -11,6 +11,7 @@ const UNIT = {
   "%": "phần trăm", "°c": "độ xê", "°f": "độ ép", "°": "độ", đ: "đồng", "₫": "đồng", vnd: "việt nam đồng", vnđ: "việt nam đồng", $: "§usd", usd: "§usd", "€": "euro", eur: "euro",
   k: "nghìn", tr: "triệu", h: "giờ", p: "phút", s: "giây", gb: "gigabyte", mb: "megabyte", kb: "kilobyte", tb: "terabyte", v: "vê", w: "oát", kw: "ki lô oát", kwh: "ki lô oát giờ", hz: "héc", mbps: "megabits per second",
 };
+const SPELL = { LAN: "lan", NLP: "en eo pi", OEM: "âu i em", UI: "iu ai" };
 const ABBR = [
   [/\bTP\.?\s*HCM\b/gi, "thành phố hồ chí minh"], [/\bTP\.\s*(?=\p{Lu})/gu, "thành phố "], [/\bTPHCM\b/g, "thành phố hồ chí minh"], [/\bv\.v\.?/gi, "vân vân"],
   [/\bGS\.\s*TS\.?/g, "giáo sư tiến sĩ "], [/\bPGS\.\s*TS\.?/g, "phó giáo sư tiến sĩ "], [/\bTh\.?S\b\.?/g, "thạc sĩ"], [/\bTS\.\s*(?=\p{Lu})/gu, "tiến sĩ "], [/\bBS\.\s*(?=\p{Lu})/gu, "bác sĩ "],
@@ -75,6 +76,9 @@ export function normalize(text, caps = new Map(), known = new Map()) {
   for (const [a, b] of ABBR) s = s.replace(a, b);
   // Our own name: spelled in Vietnamese syllables, because the English ones run together
   s = s.replace(/\bviet\s?tiny(?:([\s-]?tts)\b|\b)/gi, (_, tts) => (tts ? "việt tai ni, ti ti ét" : "việt tai ni"));
+  // Letters that run together when read in English: a short pause before the "TTS" of a name, and Vietnamese syllables
+  s = s.replace(/(?<=\p{L})-tts\b/giu, ", TTS").replace(/(?<=[^\s.!?:]\s+)(\p{Lu}\p{L}*\p{Ll}) TTS\b/gu, "$1, TTS");
+  s = s.replace(/\b(?:LAN|NLP|OEM|UI)\b/g, (w) => SPELL[w]);
 
   // Dates
   s = s.replace(/(ngày\s+)?\b(\d{1,2})([/.-])(\d{1,2})\3(\d{4})\b/giu, (x, p, d, _, m, y) => (okDate(d, m) ? `ngày ${day(d)} tháng ${day(m)} năm ${integer(y)}` : x));

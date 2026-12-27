@@ -70,6 +70,7 @@ EN_SYMBOL = {
     "&": " and ", "+": " plus ", "=": " equals ", "@": " at ", "~": " about ", "≈": " about ", ">": " greater than ", "<": " less than ", "×": " times ",
     "÷": " divided by ", "#": " number ", "%": " percent ", "/": " slash ",
 }
+SPELL = {"LAN": "lan", "NLP": "en eo pi", "OEM": "âu i em", "UI": "iu ai"}
 ABBR = [
     (R(r'''\bTP\.?\s*HCM\b''', 'i'), 'thành phố hồ chí minh'),
     (R(r'''\bTP\.\s*(?=\p{Lu})''', ''), 'thành phố '),
@@ -181,6 +182,10 @@ def normalize(text, caps, known):
         s = p.sub(to, s)
     # Our own name: spelled in Vietnamese syllables, because the English ones run together
     s = sub(r"\bviet\s?tiny(?:([\s-]?tts)\b|\b)", lambda m: "việt tai ni, ti ti ét" if m[1] else "việt tai ni", s, "i")
+    # Letters that run together when read in English: a short pause before the "TTS" of a name, and Vietnamese syllables
+    s = sub(r"(?<=\p{L})-tts\b", ", TTS", s, "i")
+    s = sub(r"(?<=[^\s.!?:]\s+)(\p{Lu}\p{L}*\p{Ll}) TTS\b", lambda m: m[1] + ", TTS", s)
+    s = sub(r"\b(?:LAN|NLP|OEM|UI)\b", lambda m: SPELL[m[0]], s)
 
     # Dates
     full = lambda x, d, m, y: f"ngày {integer(d)} tháng {integer(m)} năm {integer(y)}" if ok_date(d, m) else x
