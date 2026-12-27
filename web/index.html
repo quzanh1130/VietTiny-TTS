@@ -19,7 +19,7 @@ h2{font-size:1.1rem;margin:28px 0 10px}details{margin-top:12px}summary{cursor:po
 </style></head><body><main>
 <h1>VietTiny-TTS</h1>
 <p>Giọng đọc tiếng Việt và tiếng Anh chỉ 6,1 MB, chạy ngay trong trình duyệt của bạn. Chữ bạn gõ không gửi đi đâu cả.</p>
-<p class="m">Bản v0.4: 24 giọng, đọc tiếng Việt và tiếng Anh, đọc đoạn dài liền mạch hơn. Tên riêng nước ngoài có thể sai.</p>
+<p class="m">Bản v0.5: 24 giọng, đọc tiếng Việt và tiếng Anh. Ngọc Huyền và Hải Đăng đọc truyền cảm hơn. Tên riêng nước ngoài có thể sai.</p>
 <form id="f">
   <div class="top"><label for="text">Văn bản</label><span class="m" id="count"></span></div>
   <textarea id="text" maxlength="1000">Xin chào, mình là một giọng đọc tiếng Việt rất nhỏ. Hôm nay bạn thế nào?</textarea>
@@ -47,7 +47,7 @@ h2{font-size:1.1rem;margin:28px 0 10px}details{margin-top:12px}summary{cursor:po
 <p class="m">Dựa trên <a href="https://github.com/KingNish24/chotu-tts">Chotu-TTS v0.3</a> của KingNish, giọng học từ <a href="https://github.com/pnnbao97/VieNeu-TTS">VieNeu-TTS</a>, bảng âm lấy từ <a href="https://github.com/pnnbao97/sea-g2p">sea-g2p</a>. Đây là giọng do máy tạo, vui lòng không dùng để giả mạo người khác.</p>
 </main>
 <script type="module">
-import { VietTiny, wav, SAMPLE_RATE } from "./tts.js?v=0.4";
+import { VietTiny, wav, SAMPLE_RATE } from "./tts.js?v=0.5";
 const V = "1.31.1", CDN = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${V}/dist/`;
 const $ = (id) => document.getElementById(id), models = new Map();
 let ort, busy = false, url;

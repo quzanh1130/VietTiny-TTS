@@ -4,7 +4,7 @@ import { loadG2P } from "./g2p.js";
 export const SAMPLE_RATE = 24000;
 const LOOKAHEAD = 160, PAUSE = 0.2; // the encoder sees the rest of the sentence; seconds between two passages
 const PASSAGE = 330; // phonemes read in one go, as in the training passages
-const VERSION = "?v=0.4"; // so that a cached older model is never mixed with this code
+const VERSION = "?v=0.5"; // so that a cached older model is never mixed with this code
 
 async function bytes(url) {
   const r = await fetch(url);
