@@ -1,5 +1,5 @@
 // VietTiny-TTS in the browser: ONNX Runtime Web runs the same streaming loop as chotu_tts.inference.onnx.
-import { loadG2P } from "./g2p.js";
+import { loadG2P } from "./g2p.js?v=0.5.1";
 
 export const SAMPLE_RATE = 24000;
 const LOOKAHEAD = 160, PAUSE = 0.2; // the encoder sees the rest of the sentence; seconds between two passages

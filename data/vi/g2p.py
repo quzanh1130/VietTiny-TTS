@@ -179,6 +179,8 @@ def normalize(text, caps, known):
             lambda m: sub(r"\/$", "", m[0]).replace(".", " chấm ").replace("/", " trên ").replace("-", " "), s, "i")
     for p, to in ABBR:
         s = p.sub(to, s)
+    # Our own name: spelled in Vietnamese syllables, because the English ones run together
+    s = sub(r"\bviet\s?tiny(?:([\s-]?tts)\b|\b)", lambda m: "việt tai ni, ti ti ét" if m[1] else "việt tai ni", s, "i")
 
     # Dates
     full = lambda x, d, m, y: f"ngày {integer(d)} tháng {integer(m)} năm {integer(y)}" if ok_date(d, m) else x
