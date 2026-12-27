@@ -14,8 +14,7 @@ Giọng đọc tiếng Việt và tiếng Anh siêu nhỏ, chạy offline trên 
 
 
 
-https://github.com/user-attachments/assets/351588a3-e87c-49cf-83c3-30fadf49703f
-
+https://github.com/user-attachments/assets/daba2406-20cf-45bc-96cb-5e13ad0b3992
 
 
 
