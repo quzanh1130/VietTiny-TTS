@@ -1,10 +1,10 @@
 // VietTiny-TTS in the browser: ONNX Runtime Web runs the same streaming loop as chotu_tts.inference.onnx.
-import { loadG2P } from "./g2p.js?v=0.5.2";
+import { loadG2P } from "./g2p.js?v=0.6";
 
 export const SAMPLE_RATE = 24000;
 const LOOKAHEAD = 160, PAUSE = 0.2; // the encoder sees the rest of the sentence; seconds between two passages
 const PASSAGE = 330; // phonemes read in one go, as in the training passages
-const VERSION = "?v=0.5"; // so that a cached older model is never mixed with this code
+const VERSION = "?v=0.6"; // so that a cached older model is never mixed with this code
 
 async function bytes(url) {
   const r = await fetch(url);
@@ -18,7 +18,7 @@ export class VietTiny {
     const t = new VietTiny();
     const [m, r, vocab, g] = await Promise.all([bytes(base + model + VERSION), bytes(base + "viettiny_rhythm.onnx" + VERSION), fetch(base + "vocab.json" + VERSION).then((r) => r.json()), g2p || loadG2P(base + "lexicon.txt.gz", ort, base + "letters.onnx")]);
     const open = (x) => ort.InferenceSession.create(x, { executionProviders: ["wasm"] });
-    Object.assign(t, { ort, base, vocab, g2p: g, voices: new Map(), session: await open(m), rhythm: await open(r) });
+    Object.assign(t, { ort, base, vocab, g2p: g, voices: new Map(), styles: new Map(), session: await open(m), rhythm: await open(r) });
     // Recurrent state: every input beyond the five below, starting at zero.
     t.states = t.session.inputNames.filter((n) => !["phoneme_chunk", "voice_vec", "commit_len", "hint", "log_dur"].includes(n));
     t.meta = Object.fromEntries((t.session.inputMetadata || []).map((x) => [x.name, x]));
@@ -31,6 +31,16 @@ export class VietTiny {
       this.voices.set(slug, new this.ort.Tensor("float32", new Float32Array(b.buffer), [1, b.byteLength / 4]));
     }
     return this.voices.get(slug);
+  }
+
+  /** The voice as it reads all-English sentences: its own timbre, another rhythm (first part of the vector). */
+  async english(slug) {
+    if (!this.styles.has(slug)) {
+      const v = Float32Array.from((await this.voice(slug)).data), b = await bytes(`${this.base}voices/en/${slug}.bin${VERSION}`);
+      v.set(new Float32Array(b.buffer));
+      this.styles.set(slug, new this.ort.Tensor("float32", v, [1, v.length]));
+    }
+    return this.styles.get(slug);
   }
 
   zeros() {
@@ -57,25 +67,28 @@ export class VietTiny {
     }
   }
 
+  /** Text -> [phonemes, is it an English sentence] of every sentence. */
   async phonemes(text) {
     await this.g2p.learn(text);
-    return this.g2p.sentences(text).map((s) => this.g2p.phonemize(s)).filter((p) => /[^\s,.?!]/.test(p));
+    return this.g2p.styled(text);
   }
 
-  /** Join neighbouring sentences, so that the voice reads on from one to the next. */
+  /** Join neighbouring sentences, so that the voice reads on from one to the next. English ones stay apart: they have a rhythm of their own. */
   static passages(sentences) {
     const out = [], len = (s) => [...s].length;
-    for (const s of sentences) {
-      if (out.length && len(out.at(-1)) + 1 + len(s) <= PASSAGE) out[out.length - 1] += " " + s;
-      else out.push(s);
+    for (const [s, english] of sentences) {
+      const last = out.at(-1);
+      if (last && last[1] === english && len(last[0]) + 1 + len(s) <= PASSAGE) last[0] += " " + s;
+      else out.push([s, english]);
     }
     return out;
   }
 
   /** Text -> Float32Array at 24 kHz. */
   async synthesize(text, slug = "hai_dang", onProgress = () => {}) {
-    const vec = await this.voice(slug), sentences = VietTiny.passages(await this.phonemes(text)), parts = [];
-    for (const [i, p] of sentences.entries()) {
+    const sentences = VietTiny.passages(await this.phonemes(text)), parts = [];
+    for (const [i, [p, english]] of sentences.entries()) {
+      const vec = await (english ? this.english(slug) : this.voice(slug));
       if (i) parts.push(new Float32Array(SAMPLE_RATE * PAUSE));
       const ids = [0, ...[...p].map((c) => this.vocab[c]).filter((x) => x !== undefined), 0];
       for await (const a of this.ids(ids, vec)) parts.push(a);

@@ -22,9 +22,11 @@ Changes from Chotu-TTS v0.3
 - README.md replaced; the automatic release and PyPI publishing workflows removed.
 
 Third-party work
-- VieNeu-TTS v3 Turbo (Apache License 2.0): its preset voices produced the training speech, except for the part below.
-- VoxCPM2 by OpenBMB (Apache License 2.0): read stories and talk expressively, imitating two of the VieNeu voices
-  (Ngọc Huyền, Hải Đăng), as training speech for the rhythm and phrasing of these two voices.
+- VieNeu-TTS v3 Turbo (Apache License 2.0): its preset voices produced the training speech, except for the parts below.
+- VoxCPM2 by OpenBMB (Apache License 2.0): read stories and talk expressively, imitating the 24 VieNeu voices,
+  as training speech for their rhythm and phrasing.
+- Kokoro-82M by hexgrad (Apache License 2.0): its voices af_heart and am_michael read English sentences,
+  as training speech for the rhythm of all-English sentences.
 - OpenSubtitles (http://www.opensubtitles.org): everyday lines read as training speech. The texts are not redistributed here.
 - sea-g2p (Apache License 2.0): Vietnamese text normalization and phonemes, used to prepare the training data.
   web/lexicon.txt.gz holds pronunciations read off it, and web/letters.onnx was trained on them.

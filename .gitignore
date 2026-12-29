@@ -47,6 +47,8 @@ runs/
 !/models/viettiny/vocab.json
 !/models/viettiny/voices/
 !/models/viettiny/voices/*.bin
+!/models/viettiny/voices/en/
+!/models/viettiny/voices/en/*.bin
 
 # Letters -> sounds for words that are in no list (0.75 MB)
 !/web/letters.onnx

@@ -79,6 +79,7 @@ export function normalize(text, caps = new Map(), known = new Map()) {
   // Letters that run together when read in English: a short pause before the "TTS" of a name, and Vietnamese syllables
   s = s.replace(/(?<=\p{L})-tts\b/giu, ", TTS").replace(/(?<=[^\s.!?:]\s+)(\p{Lu}\p{L}*\p{Ll}) TTS\b/gu, "$1, TTS");
   s = s.replace(/\b(?:LAN|NLP|OEM|UI)\b/g, (w) => SPELL[w]);
+  s = s.replace(/\bVN-?(?=\d)/g, "§vn "); // flight VN-215, not the country
 
   // Dates
   s = s.replace(/(ngày\s+)?\b(\d{1,2})([/.-])(\d{1,2})\3(\d{4})\b/giu, (x, p, d, _, m, y) => (okDate(d, m) ? `ngày ${day(d)} tháng ${day(m)} năm ${integer(y)}` : x));
@@ -276,6 +277,13 @@ export class G2P {
 
   normalize(text) {
     return this.sentences(text).map((s) => (this.isEnglish(s) ? normalizeEnglish : normalize)(s, this.caps, this.words)).join(" ");
+  }
+
+  /** [phonemes, is it an English sentence] of every sentence. A single word like "Hello!" goes with the English sentence next to it. */
+  styled(text) {
+    const s = this.sentences(text), en = s.map((x) => this.isEnglish(x));
+    const one = s.map((x) => x.trim().split(/\s+/).length === 1 && !VI_MARK.test(x.normalize("NFD")));
+    return s.map((x, i) => [this.phonemize(x), en[i] || (one[i] && en.slice(Math.max(i - 1, 0), i + 2).some(Boolean))]).filter(([p]) => /[^\s,.?!]/.test(p));
   }
 
   /** Dictionary entry [sounds, sounds between English words], possessives and learned words included. */

@@ -186,6 +186,7 @@ def normalize(text, caps, known):
     s = sub(r"(?<=\p{L})-tts\b", ", TTS", s, "i")
     s = sub(r"(?<=[^\s.!?:]\s+)(\p{Lu}\p{L}*\p{Ll}) TTS\b", lambda m: m[1] + ", TTS", s)
     s = sub(r"\b(?:LAN|NLP|OEM|UI)\b", lambda m: SPELL[m[0]], s)
+    s = sub(r"\bVN-?(?=\d)", "§vn ", s)  # flight VN-215, not the country
 
     # Dates
     full = lambda x, d, m, y: f"ngày {integer(d)} tháng {integer(m)} năm {integer(y)}" if ok_date(d, m) else x
@@ -560,6 +561,14 @@ class G2P:
             if p:
                 out += (" " if out else "") + p
         return out
+
+    def styled(self, text):
+        """[(phonemes, is it an English sentence)]. A single word like "Hello!" goes with the English sentence next to it."""
+        s = self.sentences(text)
+        en = [self.is_english(x) for x in s]
+        one = [len(x.split()) == 1 and not VI_MARK.search(unicodedata.normalize("NFD", x)) for x in s]
+        en = [e or (o and any(en[max(i - 1, 0) : i + 2])) for i, (e, o) in enumerate(zip(en, one))]
+        return [(p, e) for x, e in zip(s, en) if R(r"[^\s,.?!]").search(p := self.phonemize(x))]
 
     def __call__(self, text):
         return [p for p in map(self.phonemize, self.sentences(text)) if R(r"[^\s,.?!]").search(p)]

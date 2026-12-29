@@ -5,14 +5,25 @@ python data/vi/styled_voices.py label                       # after extract.py: 
 python data/vi/styled_voices.py grow old_pred.pt init.pt    # rows for them, each starting at the plain voice
 python data/vi/styled_voices.py mix old_train.jsonl out_dir # training lists: styled clips x3 plus as many old clips
 python data/vi/styled_voices.py apply pred.pt voc.pt voices # after training: exported <voice>.bin files take over the story reading
+python data/vi/styled_voices.py english pred.pt voices       # voices/en/<voice>.bin: half their own reading, half the American rows 56 (woman) and 57 (man)
+
+The first two voices have a number for each style; the other 22 (ROUND=2) have one number each for all their styled clips.
 """
 import collections, json, os, random, sys
 
 import numpy as np
 
 D, FIRST = "datasets/vi_vx", 26
-BASE = {"ngoc_huyen": 2, "hai_dang": 3}
-number = lambda v, style: FIRST + 4 * list(BASE).index(v) + style  # noqa: E731
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from voices import VOICES  # noqa: E402
+
+ONE = {"ngoc_huyen": 2, "hai_dang": 3}
+TWO = {v: k for k, v, *_ in VOICES if v not in ("minh_quan", "adam", *ONE)}
+ROUND = int(os.environ.get("ROUND", 1))
+BASE = ONE if ROUND == 1 else TWO  # voices this round adds
+if os.environ.get("ONLY"):
+    BASE = {v: BASE[v] for v in os.environ["ONLY"].split()}
+number = lambda v, style: FIRST + 4 * list(ONE).index(v) + style if v in ONE else FIRST + 4 * len(ONE) + list(TWO).index(v)  # noqa: E731
 read = lambda f: [json.loads(x) for x in open(f, encoding="utf-8")]  # noqa: E731
 
 
@@ -70,9 +81,12 @@ def grow(old, out):
 
     c = torch.load(old, map_location="cpu", weights_only=False)
     t = c["model_state_dict"]["voice_table"]
-    assert len(t) == FIRST
+    assert len(t) == (FIRST if ROUND == 1 else number(next(iter(TWO)), 1))
     torch.manual_seed(0)
-    new = torch.stack([t[b] + 0.15 * t.std() * torch.randn(t.shape[1]) for b in BASE.values() for _ in range(4)])
+    new = torch.stack([t[b] + 0.15 * t.std() * torch.randn(t.shape[1]) for b in BASE.values() for _ in range(4 if ROUND == 1 else 1)])
+    if ROUND == 2:  # start from what story reading changed in the first two voices
+        e = c["model_config"]["enc_dim"]
+        new[:, :e] += torch.stack([t[number(v, 1)][:e] - t[b][:e] for v, b in ONE.items()]).mean(0)
     sd = {**c["model_state_dict"], "voice_table": torch.cat([t, new])}
     torch.save({"step": 0, "model_config": {**c["model_config"], "num_speakers": len(t) + len(new)}, "model_state_dict": sd}, out)
     print("voices", len(t) + len(new))
@@ -81,7 +95,8 @@ def grow(old, out):
 def mix(old, out):
     rnd = random.Random(0)
     new = [r for v in BASE for r in read(f"{D}/{v}/train.jsonl")]
-    rows = new * 3 + rnd.sample(read(old), 3 * len(new))
+    times, old = (3, read(old)) if ROUND == 1 else (2, read(old))
+    rows = new * times + rnd.sample(old, min(len(old), times * len(new)))
     rnd.shuffle(rows)
     write(f"{out}/train.jsonl", rows)
     write(f"{out}/train_80.jsonl", [r for r in rows if r["n_frames"] >= 80])
@@ -94,11 +109,24 @@ def apply(pred, voc, out):
     from training.export_neural import load
 
     p, _, table = load(pred, voc)
-    for v, b in BASE.items():
+    for v, b in {**ONE, **(TWO if ROUND == 2 else {})}.items():
         x = table[b].clone()
         x[: p.enc_dim] = table[number(v, 1)][: p.enc_dim]
         x.numpy().astype(np.float32).tofile(f"{out}/{v}.bin")
 
 
+def english(pred, out):
+    """The encoder's part of the voice for all-English sentences."""
+    import torch
+
+    c = torch.load(pred, map_location="cpu", weights_only=False)
+    t, e = c["model_state_dict"]["voice_table"], c["model_config"]["enc_dim"]
+    os.makedirs(f"{out}/en", exist_ok=True)
+    for _, v, _, group in VOICES:
+        if v in ONE or v in TWO:
+            american = t[56 if group.startswith("Nữ") else 57]
+            ((t[number(v, 1)] + american) / 2)[:e].numpy().astype(np.float32).tofile(f"{out}/en/{v}.bin")
+
+
 if __name__ == "__main__":
-    {"filter": filter_clips, "label": label, "grow": grow, "mix": mix, "apply": apply}[sys.argv[1]](*sys.argv[2:])
+    {"filter": filter_clips, "label": label, "grow": grow, "mix": mix, "apply": apply, "english": english}[sys.argv[1]](*sys.argv[2:])
