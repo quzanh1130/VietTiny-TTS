@@ -93,6 +93,15 @@ Tỉ lệ đọc sai (WER), càng thấp càng tốt.
 | VoxCPM2 | 2,4B | 3,56% | – |
 | viXTTS | – | – | 18,40% |
 
+Tiếng Anh, cũng trên Open TTS Leaderboard:
+
+| Model | Tham số | WER |
+|---|---:|---:|
+| Tiny-Voca | 4,5M | **1,10%** |
+| Kokoro | 82M | 1,84% |
+| **VietTiny-TTS v0.6** | **5,8M** | 2,22% |
+| Qwen3-TTS | 1,9B | 2,87% |
+
 So với các model nhẹ, trên câu FLEURS và VIVOS:
 
 | Model | Dung lượng | Tiếng Việt | Tiếng Anh | Tốc độ trên CPU |

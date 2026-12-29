@@ -13,6 +13,20 @@ Mọi số của VietTiny là tự đo trên bản nén đang phát hành (`viet
 
 Số của model khác lấy từ bảng xếp hạng ngày 23/12/2026. Để kiểm chứng, VieNeu v3 Turbo chạy qua cùng quy trình cho 1,56%, so với 1,62% trên bảng.
 
+## Open TTS Leaderboard, tiếng Anh
+
+2.241 câu của 5 bộ Seed-TTS, CV3-Eval, MiniMax, ZTTS2-Mini và Gradium. Điểm chung là trung bình 5 bộ, cùng máy nghe và code chấm như trên.
+
+| Giọng | Seed-TTS | CV3 | MiniMax | ZTTS2 | Gradium | Trung bình |
+|---|---:|---:|---:|---:|---:|---:|
+| Hải Đăng | 1,06% | 1,45% | 0,32% | 1,40% | 6,89% | 2,22% |
+| Ngọc Huyền | 0,98% | 1,38% | 0,32% | 1,32% | 7,61% | 2,32% |
+| Kokoro (af_heart), tự chạy lại | 0,79% | 1,04% | 0,21% | 0,58% | 6,76% | 1,88% |
+
+- **Kiểm chứng:** Kokoro qua cùng quy trình cho 1,88%, so với 1,84% trên bảng xếp hạng ngày 23/12/2026.
+- **Câu trùng data huấn luyện:** 148 câu của CV3 và ZTTS2 trùng hoặc gần giống câu đã dùng để train. Bỏ các câu này, Hải Đăng được 2,34%, Ngọc Huyền 2,42%, Kokoro 1,89%.
+- Lỗi tập trung ở Gradium, bộ câu nhiều số, ký hiệu, mã và viết tắt.
+
 ## ZeroBench
 
 137 câu, gồm câu pha tiếng Anh, số, ngày tháng và viết tắt. Mỗi câu lấy kết quả tốt hơn giữa Whisper large-v3 và PhoWhisper large, theo code chấm của [ZeroBench](https://huggingface.co/datasets/zeroweight-ai/ZeroBench-TTS).
