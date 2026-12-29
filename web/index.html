@@ -15,6 +15,9 @@ button{font:inherit;cursor:pointer;border-radius:8px}.go{width:100%;padding:12px
 :is(button,textarea,select,a,audio):focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #status{min-height:1.6em;margin:12px 0 0}#status.bad{color:var(--bad)}audio{width:100%;height:44px;margin-top:8px}
 .ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}.ex b{display:block}.ex span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mut);font-size:.92rem}.ex button{text-align:left;padding:10px 12px;background:none;color:inherit;border:1px solid var(--line)}.ex button:hover{border-color:var(--acc)}
+.pick{position:relative}#open{width:100%;text-align:left;color:inherit;background:var(--bg);border:1px solid var(--line);padding:10px 12px;display:flex;justify-content:space-between}#open::after{content:"";width:8px;height:8px;border:solid;border-width:0 2px 2px 0;transform:translateY(5px) rotate(45deg)}
+#panel{position:absolute;z-index:2;top:calc(100% + 6px);left:0;width:calc(200% + 16px);max-height:60vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:0 10px 30px #0003}@media(max-width:520px){#panel{width:100%}}
+#panel p{margin:6px 0;font-size:.92rem;color:var(--mut)}#panel div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,142px),1fr));gap:6px;margin-bottom:8px}@media(max-width:520px){#panel{padding:8px 10px}#panel div{grid-template-columns:1fr 1fr}}#panel button{padding:6px 8px;font-size:.88rem;line-height:1.35;color:inherit;background:var(--bg);border:1px solid var(--line)}#panel button:hover{border-color:var(--acc)}#panel button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
 h2{font-size:1.1rem;margin:28px 0 10px}details{margin-top:12px}summary{cursor:pointer}#said{overflow-wrap:anywhere}[hidden]{display:none!important}
 </style></head><body><main>
 <h1>VietTiny-TTS</h1>
@@ -24,7 +27,7 @@ h2{font-size:1.1rem;margin:28px 0 10px}details{margin-top:12px}summary{cursor:po
   <div class="top"><label for="text">Văn bản</label><span class="m" id="count"></span></div>
   <textarea id="text" maxlength="1000">Xin chào mọi người, mình là VietTiny-TTS! Như bạn đang nghe đấy, mình nhỏ xíu à, chỉ khoảng 6 MB thôi, mà đọc được cả tiếng Việt lẫn tiếng Anh, lại còn chạy ngay trên máy của bạn nữa. Bạn có thể dùng mình để đọc truyện, đọc tin tức, hay làm giọng nói cho trợ lý ảo đều được. Tiện quá đúng không nào? Hi vọng bạn sẽ thích giọng đọc này!</textarea>
   <div class="row">
-    <div><label for="voice">Giọng</label><select id="voice">
+    <div class="pick"><label id="vl" for="open">Giọng</label><button type="button" id="open" aria-labelledby="vl open" aria-expanded="false" aria-controls="panel"></button><div id="panel" role="group" aria-labelledby="vl" hidden></div><select id="voice" hidden>
       <optgroup label="Miền Bắc"><option value="truc_ly">Trúc Ly (nữ)</option><option value="ngoc_huyen" selected>Ngọc Huyền (nữ)</option><option value="hai_dang">Hải Đăng (nam)</option><option value="adam_bua">Adam bựa (nam)</option><option value="thien_minh">Thiện Minh (nam)</option><option value="mai_anh">Mai Anh (nữ)</option><option value="thien_tam_duc">Thiền Tâm Đức (nam)</option><option value="minh_duc">Minh Đức (nam)</option><option value="pham_tuyen">Phạm Tuyên (nam)</option><option value="xuan_vinh">Xuân Vĩnh (nam)</option><option value="thanh_binh">Thanh Bình (nam)</option><option value="ngoc_linh">Ngọc Linh (nữ)</option><option value="doan_trang">Đoan Trang (nữ)</option><option value="quynh_anh">Quỳnh Anh (nữ)</option><option value="quoc_tuan">Quốc Tuấn (nam)</option></optgroup><optgroup label="Miền Trung"><option value="quang_son">Quang Sơn (nam)</option><option value="ngoc_tran">Ngọc Trân (nữ)</option></optgroup><optgroup label="Miền Nam"><option value="thai_son">Thái Sơn (nam)</option><option value="thuc_doan">Thục Đoan (nữ)</option><option value="thuy_dung">Thùy Dung (nữ)</option><option value="minh_triet">Minh Triết (nam)</option><option value="my_duyen">Mỹ Duyên (nữ)</option><option value="duc_tri">Đức Trí (nam)</option><option value="kim_thanh">Kim Thanh (nữ)</option></optgroup></select></div>
     <div><label for="model">Bản model</label><select id="model"><option value="viettiny_int8.onnx">6,1 MB</option><option value="viettiny_fp32.onnx">20 MB, không nén</option></select></div>
   </div>
@@ -95,10 +98,41 @@ async function read() {
     say("Không tải hoặc không chạy được model. Bạn kiểm tra mạng rồi bấm lại.", true);
   } finally { ready(); }
 }
+// Voice picker. A native list this long opens on top of the pointer, and releasing the mouse then picks a voice at once.
+const pills = [];
+for (const g of $("voice").querySelectorAll("optgroup")) {
+  const h = document.createElement("p"), d = document.createElement("div");
+  h.textContent = g.label;
+  for (const o of g.children) {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = o.textContent; b.dataset.v = o.value;
+    d.append(b); pills.push(b);
+  }
+  $("panel").append(h, d);
+}
+function pick(v) {
+  $("voice").value = v;
+  $("open").textContent = $("voice").selectedOptions[0].textContent;
+  for (const b of pills) b.setAttribute("aria-pressed", b.dataset.v === v);
+}
+function toggle(on, back) {
+  $("panel").hidden = !on; $("open").setAttribute("aria-expanded", on);
+  if (on) pills.find((b) => b.dataset.v === $("voice").value).focus({ preventScroll: true }), $("panel").scrollIntoView({ block: "nearest" });
+  else if (back) $("open").focus();
+}
+$("open").addEventListener("click", () => toggle($("panel").hidden, true));
+$("panel").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { pick(b.dataset.v); toggle(false, true); } });
+$("panel").addEventListener("keydown", (e) => {
+  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key], i = pills.indexOf(document.activeElement);
+  if (step && i >= 0) { e.preventDefault(); pills[(i + step + pills.length) % pills.length].focus(); }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("panel").hidden) toggle(false, true); });
+document.addEventListener("pointerdown", (e) => { if (!$("panel").hidden && !e.target.closest(".pick")) toggle(false); });
+pick($("voice").value);
 $("f").addEventListener("submit", (e) => { e.preventDefault(); read(); });
 $("text").addEventListener("input", count);
 $("text").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); read(); } });
-$("ex").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || busy) return; $("text").value = b.querySelector("span").textContent; $("voice").value = b.dataset.v; count(); $("f").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); read(); });
+$("ex").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || busy) return; $("text").value = b.querySelector("span").textContent; pick(b.dataset.v); count(); $("f").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); read(); });
 count();
 wait("Đang tải model…");
 engine().catch((e) => { console.error(e); say("Chưa tải được model. Bạn kiểm tra mạng rồi bấm Đọc để thử lại.", true); }).finally(ready);
