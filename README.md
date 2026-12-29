@@ -14,13 +14,7 @@ Model đọc tiếng Việt và tiếng Anh siêu nhẹ, chạy offline trên CP
 
 *English: a 5.8M-parameter (6.1 MB) Vietnamese and English text-to-speech model with 24 voices. It streams on CPU at about 70x real time and also runs in the browser.*
 
-
-
 https://github.com/user-attachments/assets/7a4b385d-ab13-455c-8aec-d3c7fb77879d
-
-
-
-*Video: bản v0.5. [Xem video v0.6](https://huggingface.co/anhnq1130/VietTiny-TTS#nghe-thử)*
 
 ## Cài đặt
 
@@ -52,7 +46,7 @@ cp web/* models/viettiny/
 python -m http.server 8000 --directory models/viettiny  # mở http://localhost:8000
 ```
 
-Code mẫu và tốc độ cho C++, Rust, WebAssembly, WebGPU, Node.js, sherpa-onnx: [docs/INTEGRATION.md](docs/INTEGRATION.md)
+Code mẫu cho C++, Rust, WebAssembly, WebGPU, Node.js, sherpa-onnx: [docs/INTEGRATION.md](docs/INTEGRATION.md)
 
 Bản không nén và file PyTorch có trên [Hugging Face](https://huggingface.co/anhnq1130/VietTiny-TTS).
 
@@ -121,6 +115,22 @@ So với các model nhẹ, trên câu FLEURS và VIVOS:
 | Kokoro 82M | 326 MB | – | **2,0–2,6%** | – |
 
 Số của VietTiny là tự đo trên bản nén: Leaderboard dùng giọng mặc định Hải Đăng, các cột khác là trung bình 24 giọng. Điểm tiếng Anh đo sau khi sửa cách đọc số và ký hiệu dựa trên lỗi ở bộ Gradium; trước khi sửa là 2,22%. Trên ZeroBench, các model khác phải nhái giọng mẫu còn VietTiny dùng giọng có sẵn. Cách đo và kết quả từng giọng: [BENCHMARK.md](docs/BENCHMARK.md).
+
+## Tốc độ theo cách chạy
+
+| Cách chạy | Tiếng đầu tiên | Đọc 14 giây | So với thời gian thực |
+|---|---:|---:|---:|
+| Python, 4 luồng | 10 ms | 161 ms | 87x |
+| C++, 4 luồng | 11 ms | 163 ms | 86x |
+| Rust, 4 luồng | 11 ms | 164 ms | 85x |
+| Node.js, 2 luồng | 10 ms | 206 ms | 68x |
+| sherpa-onnx, 4 luồng | 54 ms | 127 ms | **106x** |
+| WebAssembly, 1 luồng | 27 ms | 752 ms | 19x |
+| WebAssembly, 4 luồng | 14 ms | 310 ms | 45x |
+| WebGPU | 152 ms | 528 ms | 27x |
+| CUDA | 11 ms | 106 ms | **133x** |
+
+Đo trên Intel Core i5-14400F và RTX 4060 Ti; bản web đo trong Chrome. "Tiếng đầu tiên" đo với đoạn 6 giây. Code mẫu và cách đo: [docs/INTEGRATION.md](docs/INTEGRATION.md)
 
 ## Huấn luyện
 

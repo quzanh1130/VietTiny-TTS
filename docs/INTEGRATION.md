@@ -38,6 +38,18 @@ Một luồng trên nhân tiết kiệm điện (E-core) của máy này đạt 
 
 Đo trên máy của bạn: chạy mẫu Python, C++, Rust, Node.js với `--bench` (Python: `python examples/bench.py [số luồng] [int8|fp32] [cpu|cuda]`).
 
+### CPU và GPU trong trình duyệt
+
+| | CPU, 1 luồng | CPU, 4 luồng | GPU, từng khúc | GPU, cả đoạn một lần |
+|---|---:|---:|---:|---:|
+| Tải model | 1,1 s | 1,2 s | 2,2 s | 2,2 s |
+| Tiếng đầu tiên (đoạn 6 giây) | 27 ms | **14 ms** | 152 ms | 169 ms |
+| Đọc xong đoạn 1 giây | 63 ms | **35 ms** | 144 ms | 145 ms |
+| Đọc xong đoạn 6 giây | 327 ms | **140 ms** | 292 ms | 169 ms |
+| Đọc xong đoạn 14 giây | 752 ms | **310 ms** | 528 ms | 358 ms |
+
+CPU là WebAssembly với bản int8, GPU là WebGPU với bản fp32. Đo trong Chrome trên cùng máy Linux ở trên; bản GPU là trung vị của 7 lần. Hệ điều hành và card khác có thể cho kết quả khác. "Từng khúc" là `first: 40, grow: 80`, "cả đoạn một lần" là `first: 9999`.
+
 ## Python
 
 ```bash
