@@ -14,7 +14,7 @@ textarea,select{width:100%;font:inherit;color:inherit;background:var(--bg);borde
 button{font:inherit;cursor:pointer;border-radius:8px}.go{width:100%;padding:12px;border:0;background:var(--acc);color:var(--on);font-weight:600}.go:disabled{opacity:.55;cursor:default}
 :is(button,textarea,select,a,audio):focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #status{min-height:1.6em;margin:12px 0 0}#status.bad{color:var(--bad)}audio{width:100%;height:44px;margin-top:8px}
-.ex{display:flex;flex-direction:column;gap:8px;align-items:stretch}.ex button{text-align:left;padding:10px 12px;background:none;color:inherit;border:1px solid var(--line)}.ex button:hover{border-color:var(--acc)}
+.ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}.ex b{display:block}.ex span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mut);font-size:.92rem}.ex button{text-align:left;padding:10px 12px;background:none;color:inherit;border:1px solid var(--line)}.ex button:hover{border-color:var(--acc)}
 h2{font-size:1.1rem;margin:28px 0 10px}details{margin-top:12px}summary{cursor:pointer}#said{overflow-wrap:anywhere}[hidden]{display:none!important}
 </style></head><body><main>
 <h1>VietTiny-TTS</h1>
@@ -33,14 +33,18 @@ h2{font-size:1.1rem;margin:28px 0 10px}details{margin-top:12px}summary{cursor:po
   <div id="result" hidden><audio id="audio" controls></audio><p class="m"><a id="save" download="viettiny.wav">Tải file WAV</a></p>
   <details class="m"><summary>Model đã đọc những chữ gì</summary><p id="said"></p></details></div>
 </form>
-<h2>Câu mẫu</h2>
+<h2>Bấm để nghe thử</h2>
 <div class="ex" id="ex">
-  <button data-v="thien_minh">Chiều nay trời mát, mình đi dạo quanh hồ rồi ghé quán quen uống cà phê nhé?</button>
-  <button data-v="truc_ly">Dạ, em chào chị, em gọi từ bộ phận chăm sóc khách hàng ạ.</button>
-  <button data-v="hai_dang">Ngày 24/12, giá vé là 250.000đ, khởi hành lúc 7h30.</button>
-  <button data-v="ngoc_huyen">Chào anh, em gửi link họp online qua email rồi, anh check giúp em nhé.</button>
-  <button data-v="mai_anh">I read it yesterday, and I would like to read it again tomorrow.</button>
-  <button data-v="thuc_doan">Phở bò, bún chả, bánh cuốn, chè sen, món nào cũng thơm phức.</button>
+  <button data-v="ngoc_huyen"><b>Kể chuyện đêm khuya</b><span>Đêm đã khuya, gió lùa qua khe cửa nghe hun hút. Bà cụ ngồi bên bếp lửa, khẽ thở dài: "Con đi đâu mà giờ này mới về?" Cậu bé cúi đầu, lí nhí đáp: "Con xin lỗi bà. Con mải tìm con mèo nhỏ, nhưng tìm mãi chẳng thấy đâu cả!"</span></button>
+  <button data-v="xuan_vinh"><b>Bình luận bóng đá</b><span>Phút chín mươi cộng ba! Bóng được treo vào vòng cấm, bật ra, sút! Vào rồi! Không thể tin nổi, cả sân vận động như vỡ òa!</span></button>
+  <button data-v="adam_bua"><b>Chuyện vợ chồng</b><span>Vợ hỏi: "Anh thấy em dạo này có béo không?" Trời ơi, câu này trả lời kiểu gì cũng chết! Thế là tôi im lặng. Cô ấy gật gù: "À, im lặng là đồng ý chứ gì!"</span></button>
+  <button data-v="my_duyen"><b>Rủ rê ăn uống</b><span>Trời ơi, quán này ngon dữ thần luôn á! Nước lèo ngọt thanh, tôm thì tươi rói, mà có ba chục ngàn một tô thôi. Cuối tuần rảnh hông, mình dẫn đi ăn nha?</span></button>
+  <button data-v="kim_thanh"><b>Podcast buổi tối</b><span>Có những ngày, mình chẳng cần làm gì to tát. Chỉ cần pha một tách trà, ngồi xuống, và thở thật chậm. Mệt thì nghỉ một chút. Ngày mai mình đi tiếp, được không?</span></button>
+  <button data-v="hai_dang"><b>Bản tin sáng</b><span>Bản tin sáng ngày 24/12. Hà Nội trời rét 12 độ, có mưa nhỏ. Giá vé tàu Tết từ 250.000đ, mở bán lúc 7h30. Mời quý vị cùng theo dõi chi tiết.</span></button>
+  <button data-v="quoc_tuan"><b>Họp online, Việt pha Anh</b><span>Đang họp online thì con mèo nhảy lên bàn phím, gửi luôn cái email chưa viết xong cho khách hàng! May quá, khách reply lại đúng hai chữ: "Dễ thương!"</span></button>
+  <button data-v="mai_anh"><b>Lớp học tiếng Anh</b><span>Chào cả lớp! Hôm nay mình học một câu tiếng Anh nhé. How are you doing today? I'm doing great, thank you for asking. Các bạn đọc lại theo mình nào.</span></button>
+  <button data-v="ngoc_tran"><b>Du lịch Huế</b><span>Bạn đã ra Huế chơi chưa? Sáng ăn tô bún bò cay xè, chiều dạo bên sông Hương, tối nghe ca Huế trên thuyền. Đi một lần là nhớ mãi!</span></button>
+  <button data-v="thien_minh"><b>English mystery</b><span>It was almost midnight when the phone rang. "Don't be afraid," she whispered. "I'm standing right outside your door." But I had been living alone for ten years.</span></button>
 </div>
 <h2>Thông tin thêm</h2>
 <p><a href="https://huggingface.co/anhnq1130/VietTiny-TTS">Model trên Hugging Face</a> · <a href="https://github.com/quzanh1130/VietTiny-TTS">Mã nguồn trên GitHub</a></p>
@@ -94,7 +98,7 @@ async function read() {
 $("f").addEventListener("submit", (e) => { e.preventDefault(); read(); });
 $("text").addEventListener("input", count);
 $("text").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); read(); } });
-$("ex").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || busy) return; $("text").value = b.textContent; $("voice").value = b.dataset.v; count(); read(); });
+$("ex").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || busy) return; $("text").value = b.querySelector("span").textContent; $("voice").value = b.dataset.v; count(); $("f").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); read(); });
 count();
 wait("Đang tải model…");
 engine().catch((e) => { console.error(e); say("Chưa tải được model. Bạn kiểm tra mạng rồi bấm Đọc để thử lại.", true); }).finally(ready);
