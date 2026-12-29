@@ -1,0 +1,24 @@
+[package]
+name = "viettiny"
+version = "0.6.1"
+edition = "2021"
+description = "VietTiny-TTS: Vietnamese and English speech from text"
+license = "Apache-2.0"
+publish = false
+
+[features]
+default = ["download"]
+# Link the ONNX Runtime that the ort crate downloads. On Linux it needs glibc 2.38 or later (Ubuntu 24.04).
+download = ["ort/download-binaries", "ort/copy-dylibs", "ort/tls-rustls"]
+# Load an official ONNX Runtime library when the program starts: set ORT_DYLIB_PATH.
+dynamic = ["ort/load-dynamic"]
+
+[dependencies]
+anyhow = "1"
+flate2 = "1"
+hound = "3"
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "api-24"] }
+rquickjs = "0.15"
+
+[profile.release]
+lto = "thin"

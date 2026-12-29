@@ -675,12 +675,12 @@ export class G2P {
   }
 }
 
-export async function loadG2P(url, ort = null, lettersUrl = null) {
+export async function loadG2P(url, ort = null, lettersUrl = null, providers = ["wasm"]) {
   const r = await fetch(url);
   if (!r.ok) throw new Error(`lexicon: HTTP ${r.status}`);
   const b = new Uint8Array(await r.arrayBuffer());
   // Some hosts already unpack .gz files on the way
   const text = b[0] === 0x1f && b[1] === 0x8b ? await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text() : new TextDecoder().decode(b);
   const m = ort && lettersUrl && (await fetch(lettersUrl));
-  return new G2P(text, ort, m && m.ok ? await ort.InferenceSession.create(new Uint8Array(await m.arrayBuffer()), { executionProviders: ["wasm"] }) : null);
+  return new G2P(text, ort, m && m.ok ? await ort.InferenceSession.create(new Uint8Array(await m.arrayBuffer()), { executionProviders: providers }) : null);
 }

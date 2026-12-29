@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VietTiny-TTS trong trình duyệt</title>
+<style>body{max-width:640px;margin:40px auto;padding:0 16px;font:17px/1.6 system-ui,sans-serif}textarea,select,button{font:inherit;width:100%;margin:6px 0;padding:8px}</style>
+<h1>VietTiny-TTS</h1>
+<label>Văn bản<textarea id="text" rows="4">Xin chào các bạn! Mình đang chạy ngay trong trình duyệt, đọc tới đâu phát tới đó.</textarea></label>
+<label>Chạy bằng<select id="on"><option value="wasm">CPU (WebAssembly), nên dùng</option><option value="webgpu">GPU (WebGPU)</option></select></label>
+<button id="go">Đọc</button>
+<p id="status" role="status"></p>
+<script type="module">
+import { VietTiny, SAMPLE_RATE } from "../../web/tts.js";
+const CDN = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
+const FILES = "https://huggingface.co/spaces/anhnq1130/VietTiny-TTS/resolve/main/"; // or your own copy of these files
+const $ = (id) => document.getElementById(id), ready = {};
+
+function load(on) {
+  return (ready[on] ??= (async () => {
+    const ort = await import(CDN + (on === "webgpu" ? "ort.webgpu.min.mjs" : "ort.wasm.min.mjs"));
+    ort.env.wasm.wasmPaths = CDN;
+    // More threads need the headers Cross-Origin-Opener-Policy: same-origin and Cross-Origin-Embedder-Policy: require-corp
+    ort.env.wasm.numThreads = globalThis.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency) : 1;
+    // A GPU is slow to start each run: the uncompressed model, in larger pieces
+    const gpu = { providers: ["webgpu"], model: "viettiny_fp32.onnx", first: 40, grow: 80 };
+    return VietTiny.load(ort, { base: FILES, ...(on === "webgpu" ? gpu : {}) });
+  })());
+}
+
+$("go").onclick = async () => {
+  $("go").disabled = true;
+  const out = new AudioContext({ sampleRate: SAMPLE_RATE });
+  try {
+    if ($("on").value === "webgpu" && !(await navigator.gpu?.requestAdapter())) throw new Error("Máy hoặc trình duyệt này không có WebGPU.");
+    $("status").textContent = "Đang tải model…";
+    const tts = await load($("on").value), t = performance.now();
+    let at = 0, first = 0;
+    for await (const a of tts.stream($("text").value, "ngoc_huyen")) {
+      first ||= performance.now() - t;
+      const b = out.createBuffer(1, a.length, SAMPLE_RATE), s = out.createBufferSource();
+      b.copyToChannel(a, 0);
+      s.buffer = b;
+      s.connect(out.destination);
+      at = Math.max(at, out.currentTime + 0.05);
+      s.start(at);
+      at += b.duration;
+    }
+    $("status").textContent = `Tiếng đầu tiên sau ${first.toFixed(0)} ms, xong sau ${(performance.now() - t).toFixed(0)} ms.`;
+  } catch (e) {
+    $("status").textContent = e.message;
+  }
+  $("go").disabled = false;
+};
+</script></html>

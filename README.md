@@ -48,6 +48,8 @@ cp web/* models/viettiny/
 python -m http.server 8000 --directory models/viettiny  # mở http://localhost:8000
 ```
 
+Code mẫu và tốc độ cho C++, Rust, WebAssembly, WebGPU, Node.js, sherpa-onnx: [docs/INTEGRATION.md](docs/INTEGRATION.md)
+
 Bản không nén và file PyTorch có trên [Hugging Face](https://huggingface.co/anhnq1130/VietTiny-TTS).
 
 ## Giọng đọc

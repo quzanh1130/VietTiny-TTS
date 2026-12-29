@@ -1,5 +1,20 @@
 # Examples
 
+## VietTiny-TTS
+
+Code mẫu và tốc độ từng nền tảng: [docs/INTEGRATION.md](../docs/INTEGRATION.md)
+
+| Folder | Platform |
+| --- | --- |
+| [`cpp/`](cpp) | C++17, ONNX Runtime |
+| [`rust/`](rust) | Rust, `ort` |
+| [`browser/`](browser) | WebAssembly and WebGPU |
+| [`node/`](node) | Node.js |
+| [`sherpa-onnx/`](sherpa-onnx) | sherpa-onnx |
+| [`bench.py`](bench.py) | Speed of the Python version (CPU, CUDA) |
+
+## Chotu-TTS
+
 Runnable inference examples plus a from-scratch training walkthrough for Chotu-TTS v0.3 (Google Colab GPU or local CPU).
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/KingNish24/chotu-tts/blob/main/examples/train_from_scratch.ipynb)
