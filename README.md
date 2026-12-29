@@ -83,26 +83,53 @@ Bản không nén và file PyTorch có trên [Hugging Face](https://huggingface.
 
 Tỉ lệ đọc sai (WER), càng thấp càng tốt.
 
-| Model | Tham số | [Open TTS Leaderboard](https://huggingface.co/spaces/hf-audio/open_tts_leaderboard) (vi) | [ZeroBench](https://huggingface.co/datasets/zeroweight-ai/ZeroBench-TTS) |
-|---|---:|---:|---:|
-| **VietTiny-TTS v0.6.1** | **5,8M** | 1,32% | **1,01%** |
-| OmniVoice | 810M | **1,12%** | 4,13% |
-| ZeroTTS | – | – | 1,03% |
-| VieNeu-TTS v3 Nano | 48M | 1,57% | – |
-| VieNeu-TTS v3 Turbo | 130M | 1,62% | – |
-| VoxCPM2 | 2,4B | 3,56% | – |
-| viXTTS | – | – | 18,40% |
+### Tiếng Việt và tiếng Anh
 
-Tiếng Anh, cũng trên Open TTS Leaderboard:
+Gồm cả 10 model trên [Open TTS Leaderboard](https://huggingface.co/spaces/hf-audio/open_tts_leaderboard) có điểm ở cả hai thứ tiếng, và vài model chuyên tiếng Việt.
 
-| Model | Tham số | WER |
-|---|---:|---:|
-| Tiny-Voca | 4,5M | **1,10%** |
-| Kokoro | 82M | 1,84% |
-| **VietTiny-TTS v0.6.1** | **5,8M** | 1,50% |
-| Qwen3-TTS | 1,9B | 2,87% |
+| Model | Tham số | Tiếng Việt | Tiếng Anh | [ZeroBench](https://huggingface.co/datasets/zeroweight-ai/ZeroBench-TTS) (vi) |
+|---|---:|---:|---:|---:|
+| OmniVoice | 810M | **1,12%** | 3,94% | 4,13% |
+| OmniVoice Vietnamese | 810M | 1,21% | – | – |
+| **VietTiny-TTS v0.6.1** | **5,8M** | 1,32% | 1,50% | **1,01%** |
+| VieNeu-TTS v3 Nano | 48M | 1,57% | – | – |
+| Scyllasband | 160M | 1,61% | 2,75% | – |
+| VieNeu-TTS v3 Turbo | 130M | 1,62% | – | – |
+| Pokka | 421M | 1,98% | **1,44%** | – |
+| Fish Audio Drama 3 | 35,0B | 2,34% | 3,23% | – |
+| Higgs TTS 3 | 4,7B | 2,86% | 3,31% | – |
+| Magpie TTS | 310M | 3,54% | 8,67% | – |
+| VoxCPM2 | 2,4B | 3,56% | 5,27% | – |
+| SeamlessM4T v2 | 1,7B | 9,13% | 5,56% | – |
+| Audio8 TTS | 940M | 21,02% | 3,41% | – |
+| Supertonic 3 | 100M | 23,62% | 3,61% | – |
+| ZeroTTS | – | – | – | 1,03% |
+| viXTTS | – | – | – | 18,40% |
 
-So với các model nhẹ, trên câu FLEURS và VIVOS:
+### Tiếng Anh
+
+Năm hạng đầu và các model quen thuộc trong 57 model. [Danh sách đầy đủ](docs/BENCHMARK.md)
+
+| Hạng | Model | Tham số | WER |
+|---:|---|---:|---:|
+| 1 | NeuTTS Mini | 47M | **1,07%** |
+| 2 | Tiny-Voca | 4,5M | 1,10% |
+| 3 | Micro-Voca | 2,3M | 1,11% |
+| 4 | Pokka | 421M | 1,44% |
+| ~5 | **VietTiny-TTS v0.6.1** | **5,8M** | 1,50% |
+| 5 | Pokka Mini | 120M | 1,50% |
+| 12 | Kokoro | 82M | 1,84% |
+| 22 | IndexTTS 2.5 | 1,7B | 2,72% |
+| 27 | Qwen3-TTS | 1,9B | 2,87% |
+| 29 | Pocket TTS | 100M | 3,17% |
+| 38 | Supertonic 3 | 100M | 3,61% |
+| 41 | CosyVoice 3 | – | 3,68% |
+| 43 | Chatterbox | 800M | 3,75% |
+| 48 | Voxtral TTS | 4,0B | 3,96% |
+
+### Các model nhẹ
+
+Trên câu FLEURS và VIVOS:
 
 | Model | Dung lượng | Tiếng Việt | Tiếng Anh | Tốc độ trên CPU |
 |---|---:|---:|---:|---:|
@@ -114,7 +141,7 @@ So với các model nhẹ, trên câu FLEURS và VIVOS:
 | Supertonic 3 | 398 MB | 11,8% | 2,4% | 4,3x |
 | Kokoro 82M | 326 MB | – | **2,0–2,6%** | – |
 
-Số của VietTiny là tự đo trên bản nén: Leaderboard dùng giọng mặc định Hải Đăng, các cột khác là trung bình 24 giọng. Điểm tiếng Anh đo sau khi sửa cách đọc số và ký hiệu dựa trên lỗi ở bộ Gradium; trước khi sửa là 2,22%. Trên ZeroBench, các model khác phải nhái giọng mẫu còn VietTiny dùng giọng có sẵn. Cách đo và kết quả từng giọng: [BENCHMARK.md](docs/BENCHMARK.md).
+Số của VietTiny là tự đo trên bản nén: Leaderboard dùng giọng mặc định Hải Đăng, các cột khác là trung bình 24 giọng. Điểm tiếng Anh đo sau khi sửa cách đọc số và ký hiệu dựa trên lỗi ở bộ Gradium; trước khi sửa là 2,22%, ngang hạng 18. Bảng xếp hạng lấy ngày 29/12/2026 (v1.12.0); VietTiny chưa được chấm chính thức. Trên ZeroBench, các model khác phải nhái giọng mẫu còn VietTiny dùng giọng có sẵn. Cách đo và kết quả từng giọng: [BENCHMARK.md](docs/BENCHMARK.md).
 
 ## Tốc độ theo cách chạy
 
@@ -140,7 +167,6 @@ Kiến trúc, data và các bước huấn luyện: [TRAINING.md](docs/TRAINING.
 
 - Tên riêng nước ngoài và từ tiếng Anh hiếm có thể bị đọc sai.
 - Chưa nhái được giọng mới và chưa chọn được kiểu đọc.
-- Các giọng miền Trung và miền Nam chưa được người bản địa kiểm tra.
 
 Vui lòng không dùng model để giả mạo người khác, và ghi rõ đây là giọng do máy tạo khi đăng công khai.
 
