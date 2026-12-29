@@ -85,7 +85,7 @@ Tỉ lệ đọc sai (WER), càng thấp càng tốt.
 
 | Model | Tham số | [Open TTS Leaderboard](https://huggingface.co/spaces/hf-audio/open_tts_leaderboard) (vi) | [ZeroBench](https://huggingface.co/datasets/zeroweight-ai/ZeroBench-TTS) |
 |---|---:|---:|---:|
-| **VietTiny-TTS v0.6** | **5,8M** | 1,35% | **1,01%** |
+| **VietTiny-TTS v0.6.1** | **5,8M** | 1,32% | **1,01%** |
 | OmniVoice | 810M | **1,12%** | 4,13% |
 | ZeroTTS | – | – | 1,03% |
 | VieNeu-TTS v3 Nano | 48M | 1,57% | – |
@@ -99,14 +99,14 @@ Tiếng Anh, cũng trên Open TTS Leaderboard:
 |---|---:|---:|
 | Tiny-Voca | 4,5M | **1,10%** |
 | Kokoro | 82M | 1,84% |
-| **VietTiny-TTS v0.6** | **5,8M** | 2,22% |
+| **VietTiny-TTS v0.6.1** | **5,8M** | 1,50% |
 | Qwen3-TTS | 1,9B | 2,87% |
 
 So với các model nhẹ, trên câu FLEURS và VIVOS:
 
 | Model | Dung lượng | Tiếng Việt | Tiếng Anh | Tốc độ trên CPU |
 |---|---:|---:|---:|---:|
-| **VietTiny-TTS v0.6** | **6,1 MB** | 3,9% | 2,4% | **78x** |
+| **VietTiny-TTS v0.6.1** | **6,1 MB** | 3,9% | 2,4% | **78x** |
 | VieNeu-TTS v3 Turbo | 336 MB | 4,5% | 6,6% | – |
 | VieNeu-TTS Nano | 282 MB | **3,5%** | 11,7% | 6,7x |
 | Piper | 63 MB | 5,7% | 2,6% | 34x |
@@ -114,7 +114,7 @@ So với các model nhẹ, trên câu FLEURS và VIVOS:
 | Supertonic 3 | 398 MB | 11,8% | 2,4% | 4,3x |
 | Kokoro 82M | 326 MB | – | **2,0–2,6%** | – |
 
-Số của VietTiny là tự đo trên bản nén: Leaderboard dùng giọng mặc định Hải Đăng, các cột khác là trung bình 24 giọng. Trên ZeroBench, các model khác phải nhái giọng mẫu còn VietTiny dùng giọng có sẵn. Cách đo và kết quả từng giọng: [BENCHMARK.md](docs/BENCHMARK.md).
+Số của VietTiny là tự đo trên bản nén: Leaderboard dùng giọng mặc định Hải Đăng, các cột khác là trung bình 24 giọng. Điểm tiếng Anh đo sau khi sửa cách đọc số và ký hiệu dựa trên lỗi ở bộ Gradium; trước khi sửa là 2,22%. Trên ZeroBench, các model khác phải nhái giọng mẫu còn VietTiny dùng giọng có sẵn. Cách đo và kết quả từng giọng: [BENCHMARK.md](docs/BENCHMARK.md).
 
 ## Huấn luyện
 

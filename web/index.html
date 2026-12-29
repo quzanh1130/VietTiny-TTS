@@ -22,7 +22,7 @@ h2{font-size:1.1rem;margin:28px 0 10px}details{margin-top:12px}summary{cursor:po
 </style></head><body><main>
 <h1>VietTiny-TTS</h1>
 <p>Giọng đọc tiếng Việt và tiếng Anh chỉ 6,1 MB, chạy ngay trong trình duyệt của bạn. Chữ bạn gõ không gửi đi đâu cả.</p>
-<p class="m">Bản v0.6: 24 giọng đọc truyền cảm, tiếng Việt và tiếng Anh. Tên riêng nước ngoài có thể sai.</p>
+<p class="m">Bản v0.6.1: 24 giọng đọc truyền cảm, tiếng Việt và tiếng Anh. Tên riêng nước ngoài có thể sai.</p>
 <form id="f">
   <div class="top"><label for="text">Văn bản</label><span class="m" id="count"></span></div>
   <textarea id="text" maxlength="1000">Xin chào mọi người, mình là VietTiny-TTS! Như bạn đang nghe đấy, mình nhỏ xíu à, chỉ khoảng 6 MB thôi, mà đọc được cả tiếng Việt lẫn tiếng Anh, lại còn chạy ngay trên máy của bạn nữa. Bạn có thể dùng mình để đọc truyện, đọc tin tức, hay làm giọng nói cho trợ lý ảo đều được. Tiện quá đúng không nào? Hi vọng bạn sẽ thích giọng đọc này!</textarea>
@@ -37,7 +37,7 @@ h2{font-size:1.1rem;margin:28px 0 10px}details{margin-top:12px}summary{cursor:po
   <details class="m"><summary>Model đã đọc những chữ gì</summary><p id="said"></p></details></div>
 </form>
 <h2>Bấm để nghe thử</h2>
-<div class="ex" id="ex">
+<div class="ex">
   <button data-v="ngoc_huyen"><b>Kể chuyện đêm khuya</b><span>Đêm đã khuya, gió lùa qua khe cửa nghe hun hút. Bà cụ ngồi bên bếp lửa, khẽ thở dài: "Con đi đâu mà giờ này mới về?" Cậu bé cúi đầu, lí nhí đáp: "Con xin lỗi bà. Con mải tìm con mèo nhỏ, nhưng tìm mãi chẳng thấy đâu cả!"</span></button>
   <button data-v="xuan_vinh"><b>Bình luận bóng đá</b><span>Phút chín mươi cộng ba! Bóng được treo vào vòng cấm, bật ra, sút! Vào rồi! Không thể tin nổi, cả sân vận động như vỡ òa!</span></button>
   <button data-v="adam_bua"><b>Chuyện vợ chồng</b><span>Vợ hỏi: "Anh thấy em dạo này có béo không?" Trời ơi, câu này trả lời kiểu gì cũng chết! Thế là tôi im lặng. Cô ấy gật gù: "À, im lặng là đồng ý chứ gì!"</span></button>
@@ -49,12 +49,23 @@ h2{font-size:1.1rem;margin:28px 0 10px}details{margin-top:12px}summary{cursor:po
   <button data-v="ngoc_tran"><b>Du lịch Huế</b><span>Bạn đã ra Huế chơi chưa? Sáng ăn tô bún bò cay xè, chiều dạo bên sông Hương, tối nghe ca Huế trên thuyền. Đi một lần là nhớ mãi!</span></button>
   <button data-v="thien_minh"><b>English mystery</b><span>It was almost midnight when the phone rang. "Don't be afraid," she whispered. "I'm standing right outside your door." But I had been living alone for ten years.</span></button>
 </div>
+<h2>Số, ngày tháng và ký hiệu</h2>
+<div class="ex">
+  <button data-v="ngoc_huyen"><b>Lịch nghỉ lễ</b><span>Lễ Quốc khánh, công ty nghỉ từ 2/9-5/9. Thứ 4 tuần sau, đúng 8h30, cả nhóm họp tổng kết quý III/2025 nhé!</span></button>
+  <button data-v="thuy_dung"><b>Đi chợ hỏi giá</b><span>Cam này 25.000đ/kg thôi chị ơi! Lấy cả thùng 1tr2, em bớt cho 5%. Còn có 1/2 kg nho cuối cùng, chị lấy luôn hông?</span></button>
+  <button data-v="quoc_tuan"><b>Mã OTP và hotline</b><span>Mã OTP của bạn là 482913, có hiệu lực trong 5 phút. Cần hỗ trợ, vui lòng gọi 0901.234.567 hoặc hotline 1900 1234.</span></button>
+  <button data-v="mai_anh"><b>Giờ hóa học</b><span>Nước là H₂O, khí cacbonic là CO₂, còn axit sunfuric là H2SO4. Các em nhớ nhé: nước sôi ở 100°C!</span></button>
+  <button data-v="thanh_binh"><b>Lịch sử và luật</b><span>Từ thế kỷ XV đến thế kỷ XXI là hơn 500 năm. Còn Nghị định 15/2020/NĐ-CP thì mời bạn xem chương II, điều 12.</span></button>
+  <button data-v="hai_dang"><b>Thông số máy</b><span>Máy có 16GB RAM, ổ cứng 1TB, pin 5000mAh, sạc nhanh 65W. Màn hình rộng 30x20cm, giá chỉ $499!</span></button>
+  <button data-v="thien_minh"><b>English: travel day</b><span>Flight BA2490 leaves gate B12 at 6:05 a.m. on 12 June. Any problems? Call 1-800-555-0199, or visit Room 7 on the 2nd floor.</span></button>
+  <button data-v="ngoc_linh"><b>English: numbers and signs</b><span>Add 3/4 cup of milk and 1 1/2 cups of flour, then bake at 350°F for 25 min. Rated 4.8/5 by 12,500 people. #HomeBaking</span></button>
+</div>
 <h2>Thông tin thêm</h2>
 <p><a href="https://huggingface.co/anhnq1130/VietTiny-TTS">Model trên Hugging Face</a> · <a href="https://github.com/quzanh1130/VietTiny-TTS">Mã nguồn trên GitHub</a></p>
 <p class="m">Dựa trên <a href="https://github.com/KingNish24/chotu-tts">Chotu-TTS v0.3</a> của KingNish, giọng học từ <a href="https://github.com/pnnbao97/VieNeu-TTS">VieNeu-TTS</a>, bảng âm lấy từ <a href="https://github.com/pnnbao97/sea-g2p">sea-g2p</a>. Đây là giọng do máy tạo, vui lòng không dùng để giả mạo người khác.</p>
 </main>
 <script type="module">
-import { VietTiny, wav, SAMPLE_RATE } from "./tts.js?v=0.6";
+import { VietTiny, wav, SAMPLE_RATE } from "./tts.js?v=0.6.1";
 const V = "1.31.1", CDN = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${V}/dist/`;
 const $ = (id) => document.getElementById(id), models = new Map();
 let ort, busy = false, url;
@@ -132,7 +143,7 @@ pick($("voice").value);
 $("f").addEventListener("submit", (e) => { e.preventDefault(); read(); });
 $("text").addEventListener("input", count);
 $("text").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); read(); } });
-$("ex").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || busy) return; $("text").value = b.querySelector("span").textContent; pick(b.dataset.v); count(); $("f").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); read(); });
+for (const box of document.querySelectorAll(".ex")) box.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || busy) return; $("text").value = b.querySelector("span").textContent; pick(b.dataset.v); count(); $("f").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); read(); });
 count();
 wait("Đang tải model…");
 engine().catch((e) => { console.error(e); say("Chưa tải được model. Bạn kiểm tra mạng rồi bấm Đọc để thử lại.", true); }).finally(ready);

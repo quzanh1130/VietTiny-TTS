@@ -16,7 +16,7 @@ let ort = null, m = null;
 if (process.env.ORT_WEB && fs.existsSync(dir + "/letters.onnx")) { ort = await import(process.env.ORT_WEB); ort.env.wasm.numThreads = 1;
   ort.env.wasm.wasmBinary = fs.readFileSync(process.env.ORT_WEB.replace(/[^/]*$/, "ort-wasm-simd-threaded.wasm")); m = await ort.InferenceSession.create(fs.readFileSync(dir + "/letters.onnx")); }
 const g = new G2P(zlib.gunzipSync(fs.readFileSync(dir + "/lexicon.txt.gz")).toString(), ort, m), out = [];
-for (const t of JSON.parse(fs.readFileSync(input))) { await g.learn(t); out.push([g.normalize(t), g.sentences(t).map((s) => g.phonemize(s)).filter((p) => /[^\\s,.?!]/.test(p))]); }
+for (const t of JSON.parse(fs.readFileSync(input))) { await g.learn(t); out.push([g.normalize(t), g.styled(t).map(([p]) => p)]); }
 fs.writeFileSync(input + ".out", JSON.stringify(out));
 """
 
