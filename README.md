@@ -14,7 +14,11 @@ Model đọc tiếng Việt và tiếng Anh siêu nhẹ, chạy offline trên CP
 
 *English: a 5.8M-parameter (6.1 MB) Vietnamese and English text-to-speech model with 24 voices. It streams on CPU at about 70x real time and also runs in the browser.*
 
-https://github.com/user-attachments/assets/7a4b385d-ab13-455c-8aec-d3c7fb77879d
+
+
+https://github.com/user-attachments/assets/9f560e2d-ad6e-49a9-9b32-17b46bb3d527
+
+
 
 ## Cài đặt
 
