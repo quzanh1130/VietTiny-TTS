@@ -8,6 +8,7 @@ Code mẫu cho từng nền tảng và tốc độ đo được. Mọi mẫu đ�
 |---|---|
 | Máy chủ, script | Python |
 | Ứng dụng máy tính, thiết bị nhúng Linux | C++ hoặc Rust |
+| Ứng dụng Android | C++, 2 luồng |
 | Web, không cần máy chủ | WebAssembly |
 | Ứng dụng đã dùng sherpa-onnx | sherpa-onnx |
 
@@ -34,7 +35,7 @@ Model đủ nhỏ để CPU chạy nhanh, thường không cần GPU. Trong trì
 
 Đo trên Intel Core i5-14400F, RTX 4060 Ti, Ubuntu 22.04, trung vị của 20 lần sau 3 lần chạy nháp, giọng `hai_dang`. "Tiếng đầu tiên" đo với đoạn 6 giây. Thời gian tải lấy file từ ổ đĩa, không tính tải qua mạng. sherpa-onnx đọc xong cả câu mới trả tiếng, nên tiếng đầu tiên trễ hơn. Lần đọc đầu trong trình duyệt chậm hơn, từ 0,5 đến 1,1 giây với đoạn 14 giây.
 
-Một luồng trên nhân tiết kiệm điện (E-core) của máy này đạt 21x. Chưa đo trên điện thoại, máy ARM, macOS và Windows.
+Một luồng trên nhân tiết kiệm điện (E-core) của máy này đạt 21x. Chưa đo trên macOS, iOS và Windows.
 
 Đo trên máy của bạn: chạy mẫu Python, C++, Rust, Node.js với `--bench` (Python: `python examples/bench.py [số luồng] [int8|fp32] [cpu|cuda]`).
 
@@ -49,6 +50,34 @@ Một luồng trên nhân tiết kiệm điện (E-core) của máy này đạt 
 | Đọc xong đoạn 14 giây | 752 ms | **310 ms** | 528 ms | 358 ms |
 
 CPU là WebAssembly với bản int8, GPU là WebGPU với bản fp32. Đo trong Chrome trên cùng máy Linux ở trên; bản GPU là trung vị của 7 lần. Hệ điều hành và card khác có thể cho kết quả khác. "Từng khúc" là `first: 40, grow: 80`, "cả đoạn một lần" là `first: 9999`.
+
+### Máy tính bảng Android
+
+Xiaomi 2603ARP14G, Snapdragon 685 (SM6225), RAM 4 GB, Android 16.
+
+| Cách chạy | Model | Luồng | Tiếng đầu tiên | Đọc 14 giây | So với thời gian thực |
+|---|---|---:|---:|---:|---:|
+| C++ | int8 | 1 | 76 ms | 2,15 s | 6,5x |
+| **C++** | **int8** | **2** | **64 ms** | **1,38 s** | **10x** |
+| C++ | int8 | 4 | 59–78 ms | 1,39–1,46 s | 10x |
+| C++ | int8 | 8 | 92 ms | 1,81 s | 7,7x |
+| C++ | fp32 | 1 | 86 ms | 2,82 s | 5,0x |
+| C++ | fp32 | 2 | 70 ms | 1,76 s | 8,0x |
+| C++, XNNPACK | fp32 | 1 | 87 ms | 2,90 s | 4,8x |
+| WebAssembly (Chrome) | int8 | 1 | 190 ms | 5,75 s | 2,4x |
+| WebAssembly (Chrome) | int8 | 4 | 95 ms | 2,91 s | 4,8x |
+| WebGPU (Chrome) | fp32 | GPU | | | tiếng hỏng |
+
+Trung vị của 5 đến 20 lần sau 3 lần chạy nháp, "tiếng đầu tiên" đo với đoạn 6 giây. Tải model mất 1,3 đến 9 giây tùy lúc máy bận. XNNPACK không nhanh hơn khi tăng luồng. WebGPU trên GPU Adreno 610 không báo lỗi nhưng cho ra tiếng hỏng, nên trang mẫu đọc thử một câu rồi tự chuyển sang CPU.
+
+Phần nặng nhất của vocoder (8 khối ConvNeXt và lớp ra), lượt nhanh nhất:
+
+| | 1 luồng | 2 luồng | 4 luồng |
+|---|---:|---:|---:|
+| ONNX Runtime, int8 | 81 ms | 45 ms | 27 ms |
+| ONNX Runtime, fp32 | 129 ms | 71 ms | 43 ms |
+| XNNPACK, fp32 | 128 ms | 128 ms | 128 ms |
+| ncnn, fp32 | 130 ms | 79 ms | 56 ms |
 
 ## Python
 
@@ -71,6 +100,26 @@ cmake -B build examples/cpp && cmake --build build -j
 
 viettiny::VietTiny tts("đường/dẫn/VietTiny-TTS", 4);
 tts.stream("Đọc tới đâu, phát tới đó.", "hai_dang", [](const float* audio, size_t n) { /* 24 kHz, mono */ });
+```
+
+### Android
+
+Dùng lại nguyên mẫu C++, build bằng NDK (đã thử với r27c, arm64):
+
+```bash
+curl -L -o ort.aar https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.32.0/onnxruntime-android-1.32.0.aar
+curl -L -o quickjs.zip https://github.com/quickjs-ng/quickjs/releases/download/v0.19.0/quickjs-amalgam.zip
+unzip -q ort.aar -d ort && unzip -q quickjs.zip -d quickjs
+CC=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang
+$CC -O2 -D_GNU_SOURCE -c quickjs/quickjs-amalgam.c -o quickjs.o
+$CC++ -std=c++17 -O2 -DREPO='"."' -Iort/headers -Iquickjs examples/cpp/main.cpp quickjs.o \
+  -Lort/jni/arm64-v8a -lonnxruntime -lz -static-libstdc++ -o viettiny
+```
+
+Chép `viettiny`, `libonnxruntime.so`, `web/`, `models/viettiny/` và `examples/native/` sang máy, giữ nguyên cấu trúc thư mục, rồi chạy:
+
+```bash
+adb shell 'cd /data/local/tmp/viettiny && LD_LIBRARY_PATH=. ./viettiny "Xin chào các bạn!" out.wav hai_dang 2'
 ```
 
 ## Rust
@@ -106,7 +155,7 @@ for await (const audio of tts.stream("Xin chào các bạn!", "hai_dang")) { /* 
 ```
 
 - **Nhiều luồng:** trang phải có hai header `Cross-Origin-Opener-Policy: same-origin` và `Cross-Origin-Embedder-Policy: require-corp`. Thiếu thì chạy một luồng. [Tài liệu ONNX Runtime](https://onnxruntime.ai/docs/tutorials/web/env-flags-and-session-options.html)
-- **WebGPU:** dùng `ort.webgpu.min.mjs` với `{ providers: ["webgpu"], model: "viettiny_fp32.onnx", first: 40, grow: 80 }`. Bản int8 chạy trên WebGPU chậm hơn bản fp32.
+- **WebGPU:** dùng `ort.webgpu.min.mjs` với `{ providers: ["webgpu"], model: "viettiny_fp32.onnx", first: 40, grow: 80 }`. Bản int8 chạy trên WebGPU chậm hơn bản fp32. Một số GPU điện thoại cho ra tiếng hỏng mà không báo lỗi: đọc thử một câu trước như trong [trang mẫu](../examples/browser/index.html).
 
 ## Node.js
 

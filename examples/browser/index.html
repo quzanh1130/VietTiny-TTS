@@ -13,15 +13,22 @@ const CDN = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
 const FILES = "https://huggingface.co/spaces/anhnq1130/VietTiny-TTS/resolve/main/"; // or your own copy of these files
 const $ = (id) => document.getElementById(id), ready = {};
 
+// Speech never stays at full scale
+const broken = (audio) => audio.filter((x) => !(Math.abs(x) < 0.98)).length > audio.length / 100;
+
 function load(on) {
   return (ready[on] ??= (async () => {
+    if (on === "webgpu" && !(await navigator.gpu?.requestAdapter())) throw new Error("Máy hoặc trình duyệt này không có WebGPU.");
     const ort = await import(CDN + (on === "webgpu" ? "ort.webgpu.min.mjs" : "ort.wasm.min.mjs"));
     ort.env.wasm.wasmPaths = CDN;
     // More threads need the headers Cross-Origin-Opener-Policy: same-origin and Cross-Origin-Embedder-Policy: require-corp
     ort.env.wasm.numThreads = globalThis.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency) : 1;
     // A GPU is slow to start each run: the uncompressed model, in larger pieces
     const gpu = { providers: ["webgpu"], model: "viettiny_fp32.onnx", first: 40, grow: 80 };
-    return VietTiny.load(ort, { base: FILES, ...(on === "webgpu" ? gpu : {}) });
+    const tts = await VietTiny.load(ort, { base: FILES, ...(on === "webgpu" ? gpu : {}) });
+    // Some phone GPUs (Adreno 610) return noise without any error: try one sentence first
+    if (on === "webgpu" && broken(await tts.synthesize("Xin chào các bạn!"))) throw new Error("GPU của máy này cho ra tiếng hỏng.");
+    return tts;
   })());
 }
 
@@ -29,9 +36,15 @@ $("go").onclick = async () => {
   $("go").disabled = true;
   const out = new AudioContext({ sampleRate: SAMPLE_RATE });
   try {
-    if ($("on").value === "webgpu" && !(await navigator.gpu?.requestAdapter())) throw new Error("Máy hoặc trình duyệt này không có WebGPU.");
     $("status").textContent = "Đang tải model…";
-    const tts = await load($("on").value), t = performance.now();
+    let note = "";
+    const tts = await load($("on").value).catch((e) => {
+      if ($("on").value === "wasm") throw e;
+      note = `${e.message} Đã chuyển sang CPU. `;
+      $("on").value = "wasm";
+      return load("wasm");
+    });
+    const t = performance.now();
     let at = 0, first = 0;
     for await (const a of tts.stream($("text").value, "ngoc_huyen")) {
       first ||= performance.now() - t;
@@ -43,7 +56,7 @@ $("go").onclick = async () => {
       s.start(at);
       at += b.duration;
     }
-    $("status").textContent = `Tiếng đầu tiên sau ${first.toFixed(0)} ms, xong sau ${(performance.now() - t).toFixed(0)} ms.`;
+    $("status").textContent = `${note}Tiếng đầu tiên sau ${first.toFixed(0)} ms, xong sau ${(performance.now() - t).toFixed(0)} ms.`;
   } catch (e) {
     $("status").textContent = e.message;
   }
