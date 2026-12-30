@@ -14,11 +14,7 @@ Model đọc tiếng Việt và tiếng Anh siêu nhẹ, chạy offline trên CP
 
 *English: a 5.8M-parameter (6.1 MB) Vietnamese and English text-to-speech model with 24 voices. It streams on CPU at about 70x real time and also runs in the browser.*
 
-
-
 https://github.com/user-attachments/assets/9f560e2d-ad6e-49a9-9b32-17b46bb3d527
-
-
 
 ### Dự án dùng VietTiny-TTS
 
@@ -153,6 +149,8 @@ Số của VietTiny là tự đo trên bản nén: Leaderboard dùng giọng m�
 
 ## Tốc độ theo cách chạy
 
+**Máy tính** (Intel Core i5-14400F, RTX 4060 Ti)
+
 | Cách chạy | Tiếng đầu tiên | Đọc 14 giây | So với thời gian thực |
 |---|---:|---:|---:|
 | Python, 4 luồng | 10 ms | 161 ms | 87x |
@@ -165,7 +163,16 @@ Số của VietTiny là tự đo trên bản nén: Leaderboard dùng giọng m�
 | WebGPU | 152 ms | 528 ms | 27x |
 | CUDA | 11 ms | 106 ms | **133x** |
 
-Đo trên Intel Core i5-14400F và RTX 4060 Ti; bản web đo trong Chrome. "Tiếng đầu tiên" đo với đoạn 6 giây. Code mẫu và cách đo: [docs/INTEGRATION.md](docs/INTEGRATION.md)
+**Máy tính bảng Android** (CPU Snapdragon 685, RAM 4 GB)
+
+| Cách chạy | Tiếng đầu tiên | Đọc 14 giây | So với thời gian thực |
+|---|---:|---:|---:|
+| C++, 1 luồng | 76 ms | 2,15 s | 6,5x |
+| C++, 2 luồng | 64 ms | 1,38 s | **10x** |
+| WebAssembly, 1 luồng | 190 ms | 5,75 s | 2,4x |
+| WebAssembly, 4 luồng | 95 ms | 2,91 s | 4,8x |
+
+Bản web đo trong Chrome. "Tiếng đầu tiên" đo với đoạn 6 giây. Code mẫu và cách đo: [docs/INTEGRATION.md](docs/INTEGRATION.md)
 
 ## Huấn luyện
 
