@@ -1,34 +1,34 @@
 # VietTiny-TTS
 
-Model đọc tiếng Việt và tiếng Anh siêu nhẹ, chạy offline trên CPU.
+**English** | [Tiếng Việt](README.vi.md)
 
-[![Dùng thử](https://img.shields.io/badge/▶_Dùng_thử-d9480f?style=for-the-badge)](https://huggingface.co/spaces/anhnq1130/VietTiny-TTS)
-[![Nghe 24 giọng](https://img.shields.io/badge/▶_Nghe_24_giọng-1d6b45?style=for-the-badge)](https://quzanh1130.github.io/VietTiny-TTS/)
+A tiny Vietnamese and English text-to-speech model that runs offline on CPU.
+
+[![Try it](https://img.shields.io/badge/▶_Try_it-d9480f?style=for-the-badge)](https://huggingface.co/spaces/anhnq1130/VietTiny-TTS)
+[![Hear 24 voices](https://img.shields.io/badge/▶_Hear_24_voices-1d6b45?style=for-the-badge)](https://quzanh1130.github.io/VietTiny-TTS/)
 [![Hugging Face](https://img.shields.io/badge/🤗_Hugging_Face-ffd21e?style=for-the-badge)](https://huggingface.co/anhnq1130/VietTiny-TTS)
 
-- **Nhỏ:** 5,8 triệu tham số, bản nén 6,1 MB
-- **Nhanh:** khoảng 70 lần thời gian thực trên CPU, đọc tới đâu phát tới đó
-- **Song ngữ:** tiếng Việt, tiếng Anh và câu pha hai thứ tiếng
-- **24 giọng** Bắc, Trung, Nam, đọc truyền cảm
-- **Chạy ở đâu cũng được:** Python hoặc ngay trong trình duyệt, không cần mạng hay GPU
-
-*English: a 5.8M-parameter (6.1 MB) Vietnamese and English text-to-speech model with 24 voices. It streams on CPU at about 70x real time and also runs in the browser.*
+- **Small:** 5.8M parameters, 6.1 MB quantized
+- **Fast:** about 70x real time on CPU, with streaming output
+- **Bilingual:** Vietnamese, English, and sentences that mix both
+- **24 expressive voices** with Northern, Central, and Southern Vietnamese accents
+- **Runs anywhere:** in Python or directly in the browser, with no internet connection or GPU needed
 
 https://github.com/user-attachments/assets/9f560e2d-ad6e-49a9-9b32-17b46bb3d527
 
-### Dự án dùng VietTiny-TTS
+### Built with VietTiny-TTS
 
-- **[ReadSpeech](https://chromewebstore.google.com/detail/readspeech/fphaknnfkgaaabmgphoggnhfpbcljoib)**: tiện ích Chrome biến trang truyện, bài báo thành sách nói và lồng tiếng Việt cho video YouTube. VietTiny-TTS là giọng mặc định, chạy ngay trên máy.
+- **[ReadSpeech](https://chromewebstore.google.com/detail/readspeech/fphaknnfkgaaabmgphoggnhfpbcljoib)**: a Chrome extension that turns web novels and articles into audiobooks and dubs YouTube videos in Vietnamese. VietTiny-TTS is its default voice and runs on the user's device.
 
-## Cài đặt
+## Installation
 
-Cần Python 3.10 trở lên.
+Requires Python 3.10 or later.
 
 ```bash
 git clone https://github.com/quzanh1130/VietTiny-TTS.git
 cd VietTiny-TTS
 pip install -r requirements-vi.txt
-python data/vi/say.py "Xin chào, hôm nay bạn thế nào?" xinchao.wav hai_dang
+python data/vi/say.py "Xin chào, hôm nay bạn thế nào?" hello.wav hai_dang
 ```
 
 ```python
@@ -39,156 +39,161 @@ from say import VietTiny
 tts = VietTiny()
 audio = tts.synthesize("Xin chào các bạn!", voice="truc_ly")  # float32, mono, 24 kHz
 
-for chunk in tts.stream("Đọc tới đâu, phát tới đó.", voice="hai_dang"):
+for chunk in tts.stream("Audio starts playing right away.", voice="hai_dang"):
     ...
 ```
 
-Chạy trong trình duyệt:
+Run it in the browser:
 
 ```bash
 cp web/* models/viettiny/
-python -m http.server 8000 --directory models/viettiny  # mở http://localhost:8000
+python -m http.server 8000 --directory models/viettiny  # open http://localhost:8000
 ```
 
-Code mẫu cho C++, Rust, WebAssembly, WebGPU, Node.js, sherpa-onnx: [docs/INTEGRATION.md](docs/INTEGRATION.md)
+Sample code for C++, Rust, WebAssembly, WebGPU, Node.js, and sherpa-onnx: [INTEGRATION.md](docs/INTEGRATION.md) (in Vietnamese).
 
-Bản không nén và file PyTorch có trên [Hugging Face](https://huggingface.co/anhnq1130/VietTiny-TTS).
+The unquantized model and PyTorch checkpoint are on [Hugging Face](https://huggingface.co/anhnq1130/VietTiny-TTS).
 
-## Giọng đọc
+## Voices
 
-| Giọng | Mã | Giới tính | Miền | Nghe thử |
+| Voice | ID | Gender | Accent | Samples |
 |---|---|---|---|---|
-| Trúc Ly | `truc_ly` | Nữ | Bắc | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/truc_ly_1.mp3) · [Đọc truyện](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_truc_ly.mp3) · [Việt–Anh](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/truc_ly_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/truc_ly_3.mp3) |
-| Ngọc Huyền | `ngoc_huyen` | Nữ | Bắc | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/ngoc_huyen_1.mp3) · [Đọc truyện](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_ngoc_huyen.mp3) · [Việt–Anh](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/ngoc_huyen_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/ngoc_huyen_3.mp3) |
-| Hải Đăng | `hai_dang` | Nam | Bắc | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/hai_dang_1.mp3) · [Đọc truyện](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_hai_dang.mp3) · [Việt–Anh](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/hai_dang_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/hai_dang_3.mp3) |
-| Adam bựa | `adam_bua` | Nam | Bắc | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/adam_bua_1.mp3) · [Đọc truyện](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_adam_bua.mp3) · [Việt–Anh](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/adam_bua_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/adam_bua_3.mp3) |
-| Thiện Minh | `thien_minh` | Nam | Bắc | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thien_minh_1.mp3) · [Đọc truyện](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_thien_minh.mp3) · [Việt–Anh](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thien_minh_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thien_minh_3.mp3) |
-| Mai Anh | `mai_anh` | Nữ | Bắc | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/mai_anh_1.mp3) · [Đọc truyện](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_mai_anh.mp3) · [Việt–Anh](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/mai_anh_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/mai_anh_3.mp3) |
-| Thiền Tâm Đức | `thien_tam_duc` | Nam | Bắc | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thien_tam_duc_1.mp3) · [Đọc truyện](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_thien_tam_duc.mp3) · [Việt–Anh](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thien_tam_duc_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thien_tam_duc_3.mp3) |
-| Minh Đức | `minh_duc` | Nam | Bắc | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/minh_duc_1.mp3) · [Đọc truyện](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_minh_duc.mp3) · [Việt–Anh](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/minh_duc_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/minh_duc_3.mp3) |
-| Phạm Tuyên | `pham_tuyen` | Nam | Bắc | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/pham_tuyen_1.mp3) · [Đọc truyện](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_pham_tuyen.mp3) · [Việt–Anh](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/pham_tuyen_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/pham_tuyen_3.mp3) |
-| Xuân Vĩnh | `xuan_vinh` | Nam | Bắc | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/xuan_vinh_1.mp3) · [Đọc truyện](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_xuan_vinh.mp3) · [Việt–Anh](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/xuan_vinh_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/xuan_vinh_3.mp3) |
-| Thanh Bình | `thanh_binh` | Nam | Bắc | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thanh_binh_1.mp3) · [Đọc truyện](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_thanh_binh.mp3) · [Việt–Anh](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thanh_binh_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thanh_binh_3.mp3) |
-| Ngọc Linh | `ngoc_linh` | Nữ | Bắc | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/ngoc_linh_1.mp3) · [Đọc truyện](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_ngoc_linh.mp3) · [Việt–Anh](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/ngoc_linh_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/ngoc_linh_3.mp3) |
-| Đoan Trang | `doan_trang` | Nữ | Bắc | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/doan_trang_1.mp3) · [Đọc truyện](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_doan_trang.mp3) · [Việt–Anh](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/doan_trang_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/doan_trang_3.mp3) |
-| Quỳnh Anh | `quynh_anh` | Nữ | Bắc | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/quynh_anh_1.mp3) · [Đọc truyện](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_quynh_anh.mp3) · [Việt–Anh](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/quynh_anh_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/quynh_anh_3.mp3) |
-| Quốc Tuấn | `quoc_tuan` | Nam | Bắc | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/quoc_tuan_1.mp3) · [Đọc truyện](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_quoc_tuan.mp3) · [Việt–Anh](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/quoc_tuan_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/quoc_tuan_3.mp3) |
-| Quang Sơn | `quang_son` | Nam | Trung | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/quang_son_1.mp3) · [Đọc truyện](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_quang_son.mp3) · [Việt–Anh](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/quang_son_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/quang_son_3.mp3) |
-| Ngọc Trân | `ngoc_tran` | Nữ | Trung | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/ngoc_tran_1.mp3) · [Đọc truyện](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_ngoc_tran.mp3) · [Việt–Anh](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/ngoc_tran_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/ngoc_tran_3.mp3) |
-| Thái Sơn | `thai_son` | Nam | Nam | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thai_son_1.mp3) · [Đọc truyện](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_thai_son.mp3) · [Việt–Anh](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thai_son_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thai_son_3.mp3) |
-| Thục Đoan | `thuc_doan` | Nữ | Nam | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thuc_doan_1.mp3) · [Đọc truyện](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_thuc_doan.mp3) · [Việt–Anh](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thuc_doan_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thuc_doan_3.mp3) |
-| Thùy Dung | `thuy_dung` | Nữ | Nam | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thuy_dung_1.mp3) · [Đọc truyện](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_thuy_dung.mp3) · [Việt–Anh](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thuy_dung_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thuy_dung_3.mp3) |
-| Minh Triết | `minh_triet` | Nam | Nam | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/minh_triet_1.mp3) · [Đọc truyện](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_minh_triet.mp3) · [Việt–Anh](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/minh_triet_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/minh_triet_3.mp3) |
-| Mỹ Duyên | `my_duyen` | Nữ | Nam | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/my_duyen_1.mp3) · [Đọc truyện](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_my_duyen.mp3) · [Việt–Anh](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/my_duyen_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/my_duyen_3.mp3) |
-| Đức Trí | `duc_tri` | Nam | Nam | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/duc_tri_1.mp3) · [Đọc truyện](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_duc_tri.mp3) · [Việt–Anh](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/duc_tri_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/duc_tri_3.mp3) |
-| Kim Thanh | `kim_thanh` | Nữ | Nam | [Giới thiệu](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/kim_thanh_1.mp3) · [Đọc truyện](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_kim_thanh.mp3) · [Việt–Anh](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/kim_thanh_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/kim_thanh_3.mp3) |
+| Trúc Ly | `truc_ly` | Female | Northern | [Intro](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/truc_ly_1.mp3) · [Story](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_truc_ly.mp3) · [Vietnamese–English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/truc_ly_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/truc_ly_3.mp3) |
+| Ngọc Huyền | `ngoc_huyen` | Female | Northern | [Intro](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/ngoc_huyen_1.mp3) · [Story](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_ngoc_huyen.mp3) · [Vietnamese–English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/ngoc_huyen_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/ngoc_huyen_3.mp3) |
+| Hải Đăng | `hai_dang` | Male | Northern | [Intro](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/hai_dang_1.mp3) · [Story](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_hai_dang.mp3) · [Vietnamese–English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/hai_dang_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/hai_dang_3.mp3) |
+| Adam bựa | `adam_bua` | Male | Northern | [Intro](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/adam_bua_1.mp3) · [Story](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_adam_bua.mp3) · [Vietnamese–English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/adam_bua_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/adam_bua_3.mp3) |
+| Thiện Minh | `thien_minh` | Male | Northern | [Intro](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thien_minh_1.mp3) · [Story](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_thien_minh.mp3) · [Vietnamese–English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thien_minh_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thien_minh_3.mp3) |
+| Mai Anh | `mai_anh` | Female | Northern | [Intro](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/mai_anh_1.mp3) · [Story](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_mai_anh.mp3) · [Vietnamese–English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/mai_anh_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/mai_anh_3.mp3) |
+| Thiền Tâm Đức | `thien_tam_duc` | Male | Northern | [Intro](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thien_tam_duc_1.mp3) · [Story](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_thien_tam_duc.mp3) · [Vietnamese–English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thien_tam_duc_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thien_tam_duc_3.mp3) |
+| Minh Đức | `minh_duc` | Male | Northern | [Intro](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/minh_duc_1.mp3) · [Story](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_minh_duc.mp3) · [Vietnamese–English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/minh_duc_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/minh_duc_3.mp3) |
+| Phạm Tuyên | `pham_tuyen` | Male | Northern | [Intro](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/pham_tuyen_1.mp3) · [Story](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_pham_tuyen.mp3) · [Vietnamese–English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/pham_tuyen_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/pham_tuyen_3.mp3) |
+| Xuân Vĩnh | `xuan_vinh` | Male | Northern | [Intro](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/xuan_vinh_1.mp3) · [Story](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_xuan_vinh.mp3) · [Vietnamese–English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/xuan_vinh_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/xuan_vinh_3.mp3) |
+| Thanh Bình | `thanh_binh` | Male | Northern | [Intro](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thanh_binh_1.mp3) · [Story](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_thanh_binh.mp3) · [Vietnamese–English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thanh_binh_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thanh_binh_3.mp3) |
+| Ngọc Linh | `ngoc_linh` | Female | Northern | [Intro](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/ngoc_linh_1.mp3) · [Story](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_ngoc_linh.mp3) · [Vietnamese–English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/ngoc_linh_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/ngoc_linh_3.mp3) |
+| Đoan Trang | `doan_trang` | Female | Northern | [Intro](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/doan_trang_1.mp3) · [Story](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_doan_trang.mp3) · [Vietnamese–English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/doan_trang_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/doan_trang_3.mp3) |
+| Quỳnh Anh | `quynh_anh` | Female | Northern | [Intro](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/quynh_anh_1.mp3) · [Story](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_quynh_anh.mp3) · [Vietnamese–English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/quynh_anh_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/quynh_anh_3.mp3) |
+| Quốc Tuấn | `quoc_tuan` | Male | Northern | [Intro](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/quoc_tuan_1.mp3) · [Story](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_quoc_tuan.mp3) · [Vietnamese–English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/quoc_tuan_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/quoc_tuan_3.mp3) |
+| Quang Sơn | `quang_son` | Male | Central | [Intro](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/quang_son_1.mp3) · [Story](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_quang_son.mp3) · [Vietnamese–English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/quang_son_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/quang_son_3.mp3) |
+| Ngọc Trân | `ngoc_tran` | Female | Central | [Intro](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/ngoc_tran_1.mp3) · [Story](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_ngoc_tran.mp3) · [Vietnamese–English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/ngoc_tran_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/ngoc_tran_3.mp3) |
+| Thái Sơn | `thai_son` | Male | Southern | [Intro](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thai_son_1.mp3) · [Story](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_thai_son.mp3) · [Vietnamese–English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thai_son_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thai_son_3.mp3) |
+| Thục Đoan | `thuc_doan` | Female | Southern | [Intro](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thuc_doan_1.mp3) · [Story](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_thuc_doan.mp3) · [Vietnamese–English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thuc_doan_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thuc_doan_3.mp3) |
+| Thùy Dung | `thuy_dung` | Female | Southern | [Intro](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thuy_dung_1.mp3) · [Story](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_thuy_dung.mp3) · [Vietnamese–English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thuy_dung_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/thuy_dung_3.mp3) |
+| Minh Triết | `minh_triet` | Male | Southern | [Intro](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/minh_triet_1.mp3) · [Story](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_minh_triet.mp3) · [Vietnamese–English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/minh_triet_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/minh_triet_3.mp3) |
+| Mỹ Duyên | `my_duyen` | Female | Southern | [Intro](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/my_duyen_1.mp3) · [Story](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_my_duyen.mp3) · [Vietnamese–English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/my_duyen_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/my_duyen_3.mp3) |
+| Đức Trí | `duc_tri` | Male | Southern | [Intro](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/duc_tri_1.mp3) · [Story](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_duc_tri.mp3) · [Vietnamese–English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/duc_tri_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/duc_tri_3.mp3) |
+| Kim Thanh | `kim_thanh` | Female | Southern | [Intro](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/kim_thanh_1.mp3) · [Story](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/story_kim_thanh.mp3) · [Vietnamese–English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/kim_thanh_4.mp3) · [English](https://cdn.jsdelivr.net/gh/quzanh1130/VietTiny-TTS@main/docs/samples/kim_thanh_3.mp3) |
 
 ## Benchmark
 
-Tỉ lệ đọc sai (WER), càng thấp càng tốt.
+Word error rate (WER) when a speech recognizer transcribes the audio. Lower is better.
 
-### Tiếng Việt và tiếng Anh
+### Vietnamese and English
 
-Gồm cả 10 model trên [Open TTS Leaderboard](https://huggingface.co/spaces/hf-audio/open_tts_leaderboard) có điểm ở cả hai thứ tiếng, và vài model chuyên tiếng Việt.
+All 10 models on the [Open TTS Leaderboard](https://huggingface.co/spaces/hf-audio/open_tts_leaderboard) with scores in both languages, plus several Vietnamese models.
 
-| Model | Tham số | Tiếng Việt | Tiếng Anh | [ZeroBench](https://huggingface.co/datasets/zeroweight-ai/ZeroBench-TTS) (vi) |
+| Model | Parameters | Vietnamese | English | [ZeroBench](https://huggingface.co/datasets/zeroweight-ai/ZeroBench-TTS) (vi) |
 |---|---:|---:|---:|---:|
-| OmniVoice | 810M | **1,12%** | 3,94% | 4,13% |
-| OmniVoice Vietnamese | 810M | 1,21% | – | – |
-| **VietTiny-TTS v0.6.1** | **5,8M** | 1,32% | 1,50% | **1,01%** |
-| VieNeu-TTS v3 Nano | 48M | 1,57% | – | – |
-| Scyllasband | 160M | 1,61% | 2,75% | – |
-| VieNeu-TTS v3 Turbo | 130M | 1,62% | – | – |
-| Pokka | 421M | 1,98% | **1,44%** | – |
-| Fish Audio Drama 3 | 35,0B | 2,34% | 3,23% | – |
-| Higgs TTS 3 | 4,7B | 2,86% | 3,31% | – |
-| Magpie TTS | 310M | 3,54% | 8,67% | – |
-| VoxCPM2 | 2,4B | 3,56% | 5,27% | – |
-| SeamlessM4T v2 | 1,7B | 9,13% | 5,56% | – |
-| Audio8 TTS | 940M | 21,02% | 3,41% | – |
-| Supertonic 3 | 100M | 23,62% | 3,61% | – |
-| ZeroTTS | – | – | – | 1,03% |
-| viXTTS | – | – | – | 18,40% |
+| OmniVoice | 810M | **1.12%** | 3.94% | 4.13% |
+| OmniVoice Vietnamese | 810M | 1.21% | – | – |
+| **VietTiny-TTS v0.6.1** | **5.8M** | 1.32% | 1.50% | **1.01%** |
+| VieNeu-TTS v3 Nano | 48M | 1.57% | – | – |
+| Scyllasband | 160M | 1.61% | 2.75% | – |
+| VieNeu-TTS v3 Turbo | 130M | 1.62% | – | – |
+| Pokka | 421M | 1.98% | **1.44%** | – |
+| Fish Audio Drama 3 | 35.0B | 2.34% | 3.23% | – |
+| Higgs TTS 3 | 4.7B | 2.86% | 3.31% | – |
+| Magpie TTS | 310M | 3.54% | 8.67% | – |
+| VoxCPM2 | 2.4B | 3.56% | 5.27% | – |
+| SeamlessM4T v2 | 1.7B | 9.13% | 5.56% | – |
+| Audio8 TTS | 940M | 21.02% | 3.41% | – |
+| Supertonic 3 | 100M | 23.62% | 3.61% | – |
+| ZeroTTS | – | – | – | 1.03% |
+| viXTTS | – | – | – | 18.40% |
 
-### Tiếng Anh
+### English
 
-Năm hạng đầu và các model quen thuộc trong 57 model. [Danh sách đầy đủ](docs/BENCHMARK.md)
+The top five and other well-known models, out of 57. [Full list](docs/BENCHMARK.md)
 
-| Hạng | Model | Tham số | WER |
+| Rank | Model | Parameters | WER |
 |---:|---|---:|---:|
-| 1 | NeuTTS Mini | 47M | **1,07%** |
-| 2 | Tiny-Voca | 4,5M | 1,10% |
-| 3 | Micro-Voca | 2,3M | 1,11% |
-| 4 | Pokka | 421M | 1,44% |
-| ~5 | **VietTiny-TTS v0.6.1** | **5,8M** | 1,50% |
-| 5 | Pokka Mini | 120M | 1,50% |
-| 12 | Kokoro | 82M | 1,84% |
-| 22 | IndexTTS 2.5 | 1,7B | 2,72% |
-| 27 | Qwen3-TTS | 1,9B | 2,87% |
-| 29 | Pocket TTS | 100M | 3,17% |
-| 38 | Supertonic 3 | 100M | 3,61% |
-| 41 | CosyVoice 3 | – | 3,68% |
-| 43 | Chatterbox | 800M | 3,75% |
-| 48 | Voxtral TTS | 4,0B | 3,96% |
+| 1 | NeuTTS Mini | 47M | **1.07%** |
+| 2 | Tiny-Voca | 4.5M | 1.10% |
+| 3 | Micro-Voca | 2.3M | 1.11% |
+| 4 | Pokka | 421M | 1.44% |
+| ~5 | **VietTiny-TTS v0.6.1** | **5.8M** | 1.50% |
+| 5 | Pokka Mini | 120M | 1.50% |
+| 12 | Kokoro | 82M | 1.84% |
+| 22 | IndexTTS 2.5 | 1.7B | 2.72% |
+| 27 | Qwen3-TTS | 1.9B | 2.87% |
+| 29 | Pocket TTS | 100M | 3.17% |
+| 38 | Supertonic 3 | 100M | 3.61% |
+| 41 | CosyVoice 3 | – | 3.68% |
+| 43 | Chatterbox | 800M | 3.75% |
+| 48 | Voxtral TTS | 4.0B | 3.96% |
 
-### Các model nhẹ
+### Lightweight models
 
-Trên câu FLEURS và VIVOS:
+On FLEURS and VIVOS sentences:
 
-| Model | Dung lượng | Tiếng Việt | Tiếng Anh | Tốc độ trên CPU |
+| Model | Size | Vietnamese | English | CPU speed |
 |---|---:|---:|---:|---:|
-| **VietTiny-TTS v0.6.1** | **6,1 MB** | 3,9% | 2,4% | **78x** |
-| VieNeu-TTS v3 Turbo | 336 MB | 4,5% | 6,6% | – |
-| VieNeu-TTS Nano | 282 MB | **3,5%** | 11,7% | 6,7x |
-| Piper | 63 MB | 5,7% | 2,6% | 34x |
-| MMS-TTS | 145 MB | 9,9% | 6,6% | 4,8x |
-| Supertonic 3 | 398 MB | 11,8% | 2,4% | 4,3x |
-| Kokoro 82M | 326 MB | – | **2,0–2,6%** | – |
+| **VietTiny-TTS v0.6.1** | **6.1 MB** | 3.9% | 2.4% | **78x** |
+| VieNeu-TTS v3 Turbo | 336 MB | 4.5% | 6.6% | – |
+| VieNeu-TTS Nano | 282 MB | **3.5%** | 11.7% | 6.7x |
+| Piper | 63 MB | 5.7% | 2.6% | 34x |
+| MMS-TTS | 145 MB | 9.9% | 6.6% | 4.8x |
+| Supertonic 3 | 398 MB | 11.8% | 2.4% | 4.3x |
+| Kokoro 82M | 326 MB | – | **2.0–2.6%** | – |
 
-Số của VietTiny là tự đo trên bản nén: Leaderboard dùng giọng mặc định Hải Đăng, các cột khác là trung bình 24 giọng. Điểm tiếng Anh đo sau khi sửa cách đọc số và ký hiệu dựa trên lỗi ở bộ Gradium; trước khi sửa là 2,22%, ngang hạng 18. Bảng xếp hạng lấy ngày 29/12/2026 (v1.12.0); VietTiny chưa được chấm chính thức. Trên ZeroBench, các model khác phải nhái giọng mẫu còn VietTiny dùng giọng có sẵn. Cách đo và kết quả từng giọng: [BENCHMARK.md](docs/BENCHMARK.md).
+- VietTiny scores are self-measured on the quantized model and have not been officially evaluated by the leaderboard. Leaderboard columns use the default voice, Hải Đăng; the others average all 24 voices.
+- The English score was measured after fixing how numbers and symbols are read, based on errors found in the leaderboard's Gradium set. Before the fix it was 2.22%, around rank 18.
+- Leaderboard data is from December 29, 2026 (v1.12.0).
+- On ZeroBench, the other models clone reference voices, while VietTiny uses its built-in voices.
 
-## Tốc độ theo cách chạy
+Method and per-voice results: [BENCHMARK.md](docs/BENCHMARK.md) (in Vietnamese).
 
-**Máy tính** (Intel Core i5-14400F, RTX 4060 Ti)
+## Speed by runtime
 
-| Cách chạy | Tiếng đầu tiên | Đọc 14 giây | So với thời gian thực |
+**Desktop** (Intel Core i5-14400F, RTX 4060 Ti)
+
+| Runtime | First audio | 14 s of speech | Speed vs. real time |
 |---|---:|---:|---:|
-| Python, 4 luồng | 10 ms | 161 ms | 87x |
-| C++, 4 luồng | 11 ms | 163 ms | 86x |
-| Rust, 4 luồng | 11 ms | 164 ms | 85x |
-| Node.js, 2 luồng | 10 ms | 206 ms | 68x |
-| sherpa-onnx, 4 luồng | 54 ms | 127 ms | **106x** |
-| WebAssembly, 1 luồng | 27 ms | 752 ms | 19x |
-| WebAssembly, 4 luồng | 14 ms | 310 ms | 45x |
+| Python, 4 threads | 10 ms | 161 ms | 87x |
+| C++, 4 threads | 11 ms | 163 ms | 86x |
+| Rust, 4 threads | 11 ms | 164 ms | 85x |
+| Node.js, 2 threads | 10 ms | 206 ms | 68x |
+| sherpa-onnx, 4 threads | 54 ms | 127 ms | **106x** |
+| WebAssembly, 1 thread | 27 ms | 752 ms | 19x |
+| WebAssembly, 4 threads | 14 ms | 310 ms | 45x |
 | WebGPU | 152 ms | 528 ms | 27x |
 | CUDA | 11 ms | 106 ms | **133x** |
 
-**Máy tính bảng Android** (CPU Snapdragon 685, RAM 4 GB)
+**Android tablet** (Snapdragon 685 CPU, 4 GB RAM)
 
-| Cách chạy | Tiếng đầu tiên | Đọc 14 giây | So với thời gian thực |
+| Runtime | First audio | 14 s of speech | Speed vs. real time |
 |---|---:|---:|---:|
-| C++, 1 luồng | 76 ms | 2,15 s | 6,5x |
-| C++, 2 luồng | 64 ms | 1,38 s | **10x** |
-| WebAssembly, 1 luồng | 190 ms | 5,75 s | 2,4x |
-| WebAssembly, 4 luồng | 95 ms | 2,91 s | 4,8x |
+| C++, 1 thread | 76 ms | 2.15 s | 6.5x |
+| C++, 2 threads | 64 ms | 1.38 s | **10x** |
+| WebAssembly, 1 thread | 190 ms | 5.75 s | 2.4x |
+| WebAssembly, 4 threads | 95 ms | 2.91 s | 4.8x |
 
-Bản web đo trong Chrome. "Tiếng đầu tiên" đo với đoạn 6 giây. Code mẫu và cách đo: [docs/INTEGRATION.md](docs/INTEGRATION.md)
+WebAssembly and WebGPU were measured in Chrome. First audio was measured on a 6-second passage. Sample code and method: [INTEGRATION.md](docs/INTEGRATION.md) (in Vietnamese).
 
-## Huấn luyện
+## Training
 
-Kiến trúc, data và các bước huấn luyện: [TRAINING.md](docs/TRAINING.md).
+Architecture, data, and training steps: [TRAINING.md](docs/TRAINING.md) (in Vietnamese).
 
-## Hạn chế
+## Limitations
 
-- Tên riêng nước ngoài và từ tiếng Anh hiếm có thể bị đọc sai.
-- Chưa nhái được giọng mới và chưa chọn được kiểu đọc.
+- Foreign names and rare English words may be mispronounced.
+- Voice cloning and speaking-style control are not supported.
 
-Vui lòng không dùng model để giả mạo người khác, và ghi rõ đây là giọng do máy tạo khi đăng công khai.
+Please do not use this model to impersonate others, and disclose that the audio is AI-generated when you publish it.
 
-## Ghi nguồn
+## Credits
 
-Phát triển từ [Chotu-TTS v0.3](https://github.com/KingNish24/chotu-tts). Data huấn luyện tạo bằng [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS), [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) và [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M). Bảng phát âm lấy từ [sea-g2p](https://pypi.org/project/sea-g2p/). Danh sách đầy đủ: [NOTICE](NOTICE).
+Built on [Chotu-TTS v0.3](https://github.com/KingNish24/chotu-tts). Training data was generated with [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS), [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2), and [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M). The pronunciation dictionary comes from [sea-g2p](https://pypi.org/project/sea-g2p/). Full list: [NOTICE](NOTICE).
 
-## Giấy phép
+## License
 
 [Apache 2.0](LICENSE)
