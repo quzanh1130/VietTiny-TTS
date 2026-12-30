@@ -20,6 +20,10 @@ https://github.com/user-attachments/assets/9f560e2d-ad6e-49a9-9b32-17b46bb3d527
 
 
 
+### Dự án dùng VietTiny-TTS
+
+- **[ReadSpeech](https://chromewebstore.google.com/detail/readspeech/fphaknnfkgaaabmgphoggnhfpbcljoib)**: tiện ích Chrome biến trang truyện, bài báo thành sách nói và lồng tiếng Việt cho video YouTube. VietTiny-TTS là giọng mặc định, chạy ngay trên máy.
+
 ## Cài đặt
 
 Cần Python 3.10 trở lên.
