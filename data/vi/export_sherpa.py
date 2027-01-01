@@ -3,7 +3,7 @@
 python data/vi/export_sherpa.py [out folder] [int8|fp32]      # needs: pip install onnx numpy
 
 Writes model.onnx, tokens.txt, lexicon.txt and speakers.txt. sherpa-onnx takes it as a Coqui VITS model.
-Speakers 0-23 are the voices; the same number plus 24 is that voice with its rhythm for all-English sentences.
+Speakers 0-29 are the voices; the same number plus 30 is that voice with its rhythm for all-English sentences.
 """
 import gzip, json, sys
 from pathlib import Path

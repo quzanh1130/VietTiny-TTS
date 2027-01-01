@@ -1,4 +1,7 @@
-"""Voices of the multi-speaker model: (spk_id, slug, VieNeu preset, gender/region). spk_id 0 is the original datasets/vi."""
+"""Voices of the multi-speaker model: (spk_id, slug, VieNeu preset, gender/region). spk_id 0 is the original datasets/vi.
+
+RELEASED is the list of the published model, in its order.
+"""
 VOICES = [
     (0, "minh_quan", "Minh Quân", "Nam, Bắc"),
     (1, "truc_ly", "Trúc Ly", "Nữ, Bắc"),
@@ -28,3 +31,14 @@ VOICES = [
     (24, "adam", "Adam", "Nam, Nam"),
     (25, "quoc_tuan", "Quốc Tuấn", "Nam, Bắc"),
 ]
+
+# v0.7: voices of Bambu Breeze. Rows 26-59 hold the expressive readings and the American voices, see styled_voices.py.
+BAMBU = [
+    (60, "an_nhien", "An Nhiên", "Nữ, Bắc"),
+    (61, "nhat_minh", "Nhật Minh", "Nam, Bắc"),
+    (62, "hoang_long", "Hoàng Long", "Nam, Bắc"),
+    (63, "tuong_vy", "Tường Vy", "Nữ, Nam"),
+    (64, "tuan_kiet", "Tuấn Kiệt", "Nam, Nam"),
+    (65, "bao_ngoc", "Bảo Ngọc", "Nữ, Bắc"),
+]
+RELEASED = [v for v in VOICES if v[1] not in ("minh_quan", "adam")] + BAMBU  # minh_quan is hai_dang under an older name

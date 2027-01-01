@@ -16,6 +16,7 @@ Feature npz contract (produced by data/extract_features.py):
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -100,6 +101,32 @@ def frame_positions(durs: np.ndarray, start: int, n_frames: int) -> tuple[np.nda
     return phon, pos.astype(np.float32)
 
 
+# Middle pitch (log Hz) of every speaker, written by data/vi/shared_style.py: needed to train a model that follows a given melody.
+MIDDLE = json.load(open(os.environ["MIDDLE_PITCH"])) if os.environ.get("MIDDLE_PITCH") else {}
+
+
+def phoneme_prosody(s: Sample) -> tuple[np.ndarray, np.ndarray]:
+    """Per phoneme: pitch at its start, middle and end (in 3 semitones from the voice's middle pitch) and loudness; and which are known."""
+    v, f, e = s.voicing > 0.5, (s.log_f0 - MIDDLE[str(s.spk_id)]) * 12 / np.log(2) / 3, s.energy
+    n = len(s.ids)
+    out, ok = np.zeros((n, 4), np.float32), np.zeros((n, 4), np.float32)
+    b = 0
+    for i, d in enumerate(np.clip(s.durs, 1, None)):
+        q, g = f[b : b + d][v[b : b + d]], e[b : b + d]
+        if len(q) >= 3:
+            k = max(1, len(q) // 3)
+            out[i, :3], ok[i, :3] = (q[:k].mean(), q[k : len(q) - k].mean(), q[-k:].mean()), 1.0
+        if len(g):
+            out[i, 3], ok[i, 3] = g.mean(), 1.0
+        b += int(d)
+    j = np.flatnonzero(ok[:, 0])  # silent and voiceless phonemes: a straight line between their neighbours
+    if len(j):
+        x = np.arange(n)[:, None] + np.array([0, 1 / 3, 2 / 3])
+        w = np.interp(x.ravel(), x[j].ravel(), out[j, :3].ravel()).reshape(n, 3)
+        out[:, :3] = np.where(ok[:, :3] > 0, out[:, :3], w)
+    return np.clip(out, -5, 5), ok
+
+
 def build_batch(
     rows: list[dict[str, Any]], crop_frames: int, rng: np.random.Generator
 ) -> dict[str, torch.Tensor]:
@@ -145,7 +172,14 @@ def build_batch(
         voi[bi, :avail] = torch.from_numpy(s.voicing[start : start + avail])
         energy[bi, :avail] = torch.from_numpy(s.energy[start : start + avail])
 
+    extra = {}
+    if MIDDLE:
+        extra["prosody"] = torch.zeros((bsz, max_p, 4))
+        for bi, s in enumerate(samples):
+            extra["prosody"][bi, : len(s.ids)] = torch.from_numpy(phoneme_prosody(s)[0])
+
     return {
+        **extra,
         "ids": ids,
         "p_mask": p_mask,
         "durs": durs_t,

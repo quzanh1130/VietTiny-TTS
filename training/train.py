@@ -70,9 +70,10 @@ def _apply_stage_freezing(
 
 def predictor_outputs(model: ChotuV03Predictor, batch: dict[str, torch.Tensor]) -> dict[str, torch.Tensor]:
     """Run the predictor up to frame-level acoustic outputs (shared by the predictor and end-to-end stages)."""
-    enc, log_dur = model.encode_phonemes(
-        batch["ids"], batch["spk"], p_mask=batch["p_mask"]
-    )
+    given = batch.get("prosody")  # only a model that follows a given melody looks at it
+    if given is not None and model.training:
+        given = given + 0.1 * torch.randn_like(given)
+    enc, log_dur = model.encode_phonemes(batch["ids"], batch["spk"], p_mask=batch["p_mask"], given=given)
     exp_enc = torch.gather(
         enc, 1, batch["p2f"].unsqueeze(-1).expand(-1, -1, enc.shape[-1])
     )

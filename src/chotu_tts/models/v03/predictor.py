@@ -19,7 +19,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from .rhythm import Rhythm
+from .rhythm import Follow, Rhythm
 
 N_POS_FEAT = 6  # frac, frac^2, pos_start, pos_end, log_dur, stream_pos
 
@@ -345,7 +345,10 @@ class ChotuV03Predictor(nn.Module):
 
         # Optional: a network over the whole text that takes over the lengths and adds to the encoder output.
         self.rhythm_cfg = c.get("rhythm")
-        self.rhythm = Rhythm(self.vocab_size, self.enc_dim, self.enc_dim, **self.rhythm_cfg) if self.rhythm_cfg else None
+        # {"follow": True}: no network here, lengths and melody come from outside (reading_style.py).
+        self.rhythm: nn.Module | None = None
+        if self.rhythm_cfg:
+            self.rhythm = Follow(self.enc_dim) if self.rhythm_cfg.get("follow") else Rhythm(self.vocab_size, self.enc_dim, self.enc_dim, **self.rhythm_cfg)
 
         self.dec_in = nn.Linear(self.enc_dim + N_POS_FEAT, self.dec_dim)
         self.dec_spk_proj = nn.Linear(self.dec_spk_dim, self.dec_dim)
@@ -410,19 +413,19 @@ class ChotuV03Predictor(nn.Module):
 
     # -- inference ---------------------------------------------------------
     def encode_phonemes(
-        self, ids: torch.Tensor, speaker_id: torch.Tensor, p_mask: torch.Tensor | None = None
+        self, ids: torch.Tensor, speaker_id: torch.Tensor, p_mask: torch.Tensor | None = None, given: torch.Tensor | None = None
     ) -> tuple[torch.Tensor, torch.Tensor]:
-        return self.encode_phonemes_voice(ids, self.get_enc_spk(speaker_id), p_mask)
+        return self.encode_phonemes_voice(ids, self.get_enc_spk(speaker_id), p_mask, given)
 
     def encode_phonemes_voice(
-        self, ids: torch.Tensor, enc_spk: torch.Tensor, p_mask: torch.Tensor | None = None
+        self, ids: torch.Tensor, enc_spk: torch.Tensor, p_mask: torch.Tensor | None = None, given: torch.Tensor | None = None
     ) -> tuple[torch.Tensor, torch.Tensor]:
         x = self.emb(ids) + enc_spk.unsqueeze(1)
         if p_mask is not None:
             x = x * p_mask.unsqueeze(-1)
         enc = self.encoder(x, mask=p_mask, film=None)
         if self.rhythm is not None:
-            hint, log_dur = self.rhythm(ids, enc_spk, p_mask)
+            hint, log_dur = self.rhythm(ids, given) if isinstance(self.rhythm, Follow) else self.rhythm(ids, enc_spk, p_mask)
             return enc + hint, log_dur
         return enc, self.dur_head(enc).squeeze(-1)
 

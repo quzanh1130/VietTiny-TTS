@@ -61,3 +61,18 @@ class Rhythm(nn.Module):
             x = b(x, cos, sin, bias)
         x = self.norm(x)
         return self.hint(x), self.head(x)[..., 0]
+
+
+class Follow(nn.Module):
+    """No opinion of its own: hands the wanted pitch (start, middle, end) and loudness of every phoneme to the decoder.
+
+    Trained with the recording's own values (dataset.phoneme_prosody), used with those of reading_style.Style.
+    """
+
+    def __init__(self, out_dim: int, dim: int = 128, n: int = 4) -> None:
+        super().__init__()
+        self.up, self.down = nn.Conv1d(n, dim, 3, padding=1), nn.Linear(dim, out_dim)
+
+    def forward(self, ids: torch.Tensor, given: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        h = self.down(F.gelu(self.up(given.to(self.down.weight.dtype).transpose(1, 2))).transpose(1, 2))
+        return h, torch.zeros(ids.shape, device=ids.device)

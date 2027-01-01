@@ -8,10 +8,12 @@ This project is a modified version of Chotu-TTS v0.3 by KingNish
 It is an independent project, not affiliated with or endorsed by the authors named here.
 
 Changes from Chotu-TTS v0.3
-- The weights were fine-tuned from the English KingNish/Chotu-TTS-v0.3 weights for Vietnamese and English, with 24 new voices.
+- The weights were fine-tuned from the English KingNish/Chotu-TTS-v0.3 weights for Vietnamese and English, with 30 new voices.
   The acoustic model keeps its architecture, with a longer encoder look-ahead.
 - src/chotu_tts/models/v03/rhythm.py: new network that reads the whole passage and sets phoneme lengths and pauses;
   predictor.py, inference/onnx.py and training/export_neural.py use it.
+- src/chotu_tts/models/v03/reading_style.py: new network, shared by all voices, that sets length, pitch and loudness of
+  every phoneme (v0.7).
 - src/chotu_tts/models/neural_vocoder.py: new neural vocoder, trained from scratch, replacing the original one
   in the released model; training/export_neural.py exports it.
 - training/train.py: options --train-voices, --w-latent, --model-config.
@@ -27,6 +29,9 @@ Third-party work
   as training speech for their rhythm and phrasing.
 - Kokoro-82M by hexgrad (Apache License 2.0): its voices af_heart and am_michael read English sentences,
   as training speech for the rhythm of all-English sentences.
+- Bambu Breeze v1.0 (Apache License 2.0, https://huggingface.co/Achilles822/bambu-breeze): six of its voices read
+  Vietnamese passages, as training speech for the voices an_nhien, nhat_minh, hoang_long, tuong_vy, tuan_kiet and
+  bao_ngoc, and for the shared way of reading.
 - OpenSubtitles (http://www.opensubtitles.org): everyday lines read as training speech. The texts are not redistributed here.
 - sea-g2p (Apache License 2.0): Vietnamese text normalization and phonemes, used to prepare the training data.
   web/lexicon.txt.gz holds pronunciations read off it, and web/letters.onnx was trained on them.

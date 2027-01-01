@@ -4,6 +4,7 @@ Same calling convention as export_onnx.py (phoneme_chunk, voice_vec, commit_len,
   voice_vec [1, voice_dim + 128]: predictor voice followed by the vocoder's speaker vector.
   hint [1, C, enc_dim], log_dur [1, C]: the same positions of the outputs of <prefix>_rhythm.onnx (phonemes [1, P] of the whole
   passage, voice_vec -> hint, log_dur), which reads the text once before the audio starts.
+A released viettiny.pt (v0.7 on) also holds the shared way of reading and the voices' English reading; both are exported from it.
 The encoder looks far ahead, so pass the rest of the sentence as look-ahead (160 phonemes makes the result exact).
 
 PYTHONPATH=src:. python training/export_neural.py --predictor pred.pt --vocoder voc.pt --vocab vocab.json --voices a,b,.. --out-dir out
@@ -22,6 +23,7 @@ from onnxruntime.quantization import QuantType, quantize_dynamic
 
 from chotu_tts.models.neural_vocoder import HOP, N_BINS, N_FFT, build_vocoder
 from chotu_tts.models.v03 import ChotuV03Predictor
+from chotu_tts.models.v03.reading_style import SharedRhythm
 from chotu_tts.models.v03.vocoder import FS, HOP_80HZ
 from training.export_onnx import _looped_block_forward_step
 from training.onnx_graph import dedup_and_optimize_onnx, dedup_inits
@@ -195,6 +197,17 @@ def load(pred_path, voc_path):
     return p, v, table
 
 
+def load_shared(path, enc_dim: int):
+    """The shared way of reading and the English reading of every voice, or (None, None)."""
+    c = torch.load(path, map_location="cpu", weights_only=False)
+    if "shared_rhythm" not in c:
+        return None, None
+    sd = c["shared_rhythm"]
+    net = SharedRhythm(c["style_config"], len(sd["keys"]), enc_dim, sd["punct"].tolist())
+    net.load_state_dict(sd)
+    return net.eval(), c["english_voices"]
+
+
 def quantize(src: Path, dst: Path, keep: set[str], int8_rows: set[str]) -> None:
     """int8 for the linear layers (except `keep`) and the `int8_rows` tables, fp16 for the other tables."""
     tmp = dst.with_suffix(".tmp.onnx")
@@ -223,11 +236,16 @@ def main() -> None:
     for i, name in enumerate(a.voices.split(",")):
         table[i].numpy().astype(np.float32).tofile(out / "voices" / f"{name}.bin")
         index[name] = {"id": i, "file": f"{name}.bin", "dim": table.shape[1], "bytes": 4 * table.shape[1]}
+    shared, english = load_shared(a.predictor, p.enc_dim)
+    if english is not None:
+        (out / "voices/en").mkdir(exist_ok=True)
+        for i, name in enumerate(index):
+            english[i].numpy().astype(np.float32).tofile(out / "voices/en" / f"{name}.bin")
     (out / "voices/index.json").write_text(json.dumps(index, indent=2), encoding="utf-8")
     shutil.copyfile(a.vocab, out / "vocab.json")
     rhythm, small = out / "raw_rhythm.onnx", out / f"{a.prefix}_rhythm.onnx"
     with torch.no_grad():
-        torch.onnx.export(TextRhythm(p), (torch.randint(1, 100, (1, 40)), table[:1]), str(rhythm), input_names=["phonemes", "voice_vec"], output_names=TEXT,
+        torch.onnx.export(shared or TextRhythm(p), (torch.randint(1, 100, (1, 40)), table[:1]), str(rhythm), input_names=["phonemes", "voice_vec"], output_names=TEXT,
                           dynamic_axes={"phonemes": {1: "len"}, "hint": {1: "len"}, "log_dur": {1: "len"}}, opset_version=17, dynamo=False)
     quantize(rhythm, small, set(), {"net.emb.weight"})
     rhythm.unlink()

@@ -16,6 +16,8 @@ Model đủ nhỏ để CPU chạy nhanh, thường không cần GPU. Trong trì
 
 ## Tốc độ
 
+Các số dưới đây đo với bản v0.6.1. Chạy xen kẽ hai bản trên cùng máy thì v0.7 chậm hơn không quá khoảng 10%.
+
 | Cách chạy | Model | Luồng | Tải model | Tiếng đầu tiên | Đọc 14 giây | So với thời gian thực |
 |---|---|---:|---:|---:|---:|---:|
 | Python | int8 | 1 | 0,7 s | 11 ms | 266 ms | 53x |
@@ -53,7 +55,7 @@ CPU là WebAssembly với bản int8, GPU là WebGPU với bản fp32. Đo trong
 
 ### Máy tính bảng Android
 
-Xiaomi 2603ARP14G, Snapdragon 685 (SM6225), RAM 4 GB, Android 16.
+Xiaomi 2603ARP14G, Snapdragon 685 (SM6225), RAM 4 GB, Android 16. Bảng này đo với bản v0.6.1.
 
 | Cách chạy | Model | Luồng | Tiếng đầu tiên | Đọc 14 giây | So với thời gian thực |
 |---|---|---:|---:|---:|---:|
@@ -166,7 +168,7 @@ node say.mjs "Xin chào các bạn!" out.wav hai_dang
 
 ## sherpa-onnx
 
-Cần sherpa-onnx 2.0.4 trở lên. Model và 24 giọng được gộp sẵn thành một file 6,2 MB.
+Cần sherpa-onnx 2.0.4 trở lên. Model và 30 giọng được gộp sẵn thành một file 7,2 MB.
 
 ```bash
 pip install "sherpa-onnx>=2.0.4" -r requirements-vi.txt

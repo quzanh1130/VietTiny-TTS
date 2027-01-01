@@ -142,5 +142,41 @@
     "file": "quoc_tuan.bin",
     "dim": 352,
     "bytes": 1408
+  },
+  "an_nhien": {
+    "id": 24,
+    "file": "an_nhien.bin",
+    "dim": 352,
+    "bytes": 1408
+  },
+  "nhat_minh": {
+    "id": 25,
+    "file": "nhat_minh.bin",
+    "dim": 352,
+    "bytes": 1408
+  },
+  "hoang_long": {
+    "id": 26,
+    "file": "hoang_long.bin",
+    "dim": 352,
+    "bytes": 1408
+  },
+  "tuong_vy": {
+    "id": 27,
+    "file": "tuong_vy.bin",
+    "dim": 352,
+    "bytes": 1408
+  },
+  "tuan_kiet": {
+    "id": 28,
+    "file": "tuan_kiet.bin",
+    "dim": 352,
+    "bytes": 1408
+  },
+  "bao_ngoc": {
+    "id": 29,
+    "file": "bao_ngoc.bin",
+    "dim": 352,
+    "bytes": 1408
   }
 }
