@@ -31,11 +31,14 @@ from word_joints import joints  # noqa: E402
 
 VOCAB = json.loads((ROOT / "models/viettiny/vocab.json").read_text(encoding="utf-8"))
 PUNCT = [VOCAB[c] for c in ",.?!"]
+MARKS = [VOCAB[c] for c in "ˈˌː"]
 ACCENT = {k: ("Bắc", "Trung", "Nam").index(g.split(", ")[1]) for k, _, _, g in VOICES + BAMBU}
 TWO = list(S.TWO.values())
 NOBODY = 66
 OLD_GAIN = 1.12  # the voices from before v0.7 came out a little flatter than in v0.6
 ENGLISH_PACE = 0.2  # English came out a fifth too short and swallowed small words: this gives it the length it had in v0.6
+AMERICAN = 0.95  # how English is pronounced: with half of it, one sound in thirteen was lost or wrong. Not 1, or the voices could not be told apart
+SHORTEST = 3  # frames of 12.5 ms: shorter English sounds are not heard
 
 
 def accent(s):
@@ -222,22 +225,23 @@ def release(sound, style, dst):
     net = Style(**cfg)
     net.load_state_dict(t["sd"])
     cond = lambda r, a: (net.acc.weight[a] + net.reader.weight[r]).detach()  # noqa: E731
-    vec, english, K, C, M, L, Q = [], [], [], [], [], [], []
+    vec, english, K, C, M, L, Q, short = [], [], [], [], [], [], [], []
     for k, name, _, group in RELEASED:
         old = name in base
         row, us = S.number(name, 1) if old else k, 56 if group.startswith("Nữ") else 57  # how it reads; the American voice of the same sex
         vec.append(torch.cat([table[row, :E], table[k, E:]]))
-        english.append((table[row, :E] + table[us, :E]) / 2)
+        english.append(table[row, :E] * (1 - AMERICAN) + table[us, :E] * AMERICAN)
         K += [vec[-1][:E], english[-1]]
         C += [cond(row, accent(row)), (cond(row, 3) + cond(us, 3)) / 2]
         M += [t["mean"][row] + (0.0 if old else t["pace"]), (t["mean"][row] + t["mean"][us]) / 2 + ENGLISH_PACE]
         L += [torch.tensor(t["loud"][row]), (torch.tensor(t["loud"][row]) + torch.tensor(t["loud"][us])) / 2]
         Q += [[OLD_GAIN if old else 1.0], [1.0]]
+        short += [0.0, math.log(SHORTEST)]
     vec = torch.stack(vec)
-    shared = SharedRhythm(cfg, len(K), E, PUNCT)
+    shared = SharedRhythm(cfg, len(K), E, PUNCT, MARKS)
     shared.net.load_state_dict(t["sd"])
     shared.follow.load_state_dict({k[7:]: v for k, v in sd.items() if k.startswith("rhythm.")})
-    for name, x in dict(keys=torch.stack(K), cond=torch.stack(C), mean=torch.tensor(M), loud=torch.stack(L), gain=torch.tensor(Q)).items():
+    for name, x in dict(keys=torch.stack(K), cond=torch.stack(C), mean=torch.tensor(M), loud=torch.stack(L), gain=torch.tensor(Q), floor=torch.tensor(short)).items():
         getattr(shared, name).copy_(x)
     D = sd["voice_table"].shape[1]
     sd["voice_table"] = vec[:, :D].clone()

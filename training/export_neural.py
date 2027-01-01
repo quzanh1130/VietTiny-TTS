@@ -203,7 +203,7 @@ def load_shared(path, enc_dim: int):
     if "shared_rhythm" not in c:
         return None, None
     sd = c["shared_rhythm"]
-    net = SharedRhythm(c["style_config"], len(sd["keys"]), enc_dim, sd["punct"].tolist())
+    net = SharedRhythm(c["style_config"], len(sd["keys"]), enc_dim, sd["punct"].tolist(), sd["silent"].tolist()[len(sd["punct"]) + 2 :])
     net.load_state_dict(sd)
     return net.eval(), c["english_voices"]
 

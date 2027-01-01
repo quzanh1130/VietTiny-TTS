@@ -20,15 +20,15 @@ Số của model khác lấy từ bảng xếp hạng ngày 23/12/2026. Để ki
 
 | Giọng | Seed-TTS | CV3 | MiniMax | ZTTS2 | Gradium | Trung bình |
 |---|---:|---:|---:|---:|---:|---:|
-| Hải Đăng | 1,47% | 1,80% | 0,53% | 1,24% | 3,65% | 1,74% |
+| Hải Đăng | 1,13% | 1,59% | 0,42% | 1,49% | 3,37% | 1,60% |
 | Hải Đăng, v0.6.1 | 1,06% | 1,45% | 0,32% | 1,40% | 3,27% | 1,50% |
-| Ngọc Huyền | 1,28% | 1,57% | 0,58% | 1,49% | 3,55% | 1,69% |
+| Ngọc Huyền | 1,05% | 1,51% | 0,37% | 1,57% | 3,05% | 1,51% |
 | Ngọc Huyền, v0.6.1 | 0,98% | 1,38% | 0,32% | 1,32% | 3,09% | 1,42% |
-| Nhật Minh | 1,50% | 1,94% | 0,79% | 1,98% | 3,80% | 2,00% |
+| Nhật Minh | 1,23% | 1,76% | 0,53% | 1,73% | 3,58% | 1,77% |
 | Kokoro (af_heart), tự chạy lại | 0,79% | 1,04% | 0,21% | 0,58% | 6,76% | 1,88% |
 
 - **Kiểm chứng:** Kokoro qua cùng quy trình cho 1,88%, so với 1,84% trên bảng xếp hạng ngày 23/12/2026.
-- **Câu trùng data huấn luyện:** 148 câu của CV3 và ZTTS2 trùng hoặc gần giống câu đã dùng để train. Bỏ các câu này, Hải Đăng được 1,81%, Ngọc Huyền 1,79%, Nhật Minh 2,09%, Kokoro 1,89%.
+- **Câu trùng data huấn luyện:** 148 câu của CV3 và ZTTS2 trùng hoặc gần giống câu đã dùng để train. Bỏ các câu này, Hải Đăng được 1,70%, Ngọc Huyền 1,62%, Nhật Minh 1,86%, Kokoro 1,89%.
 - **Đã sửa theo lỗi của Gradium:** v0.6.1 sửa cách đọc số, ngày giờ, mã, ký hiệu và viết tắt sau khi xem lỗi ở bộ này, nên điểm Gradium và điểm trung bình có lợi cho VietTiny. Trước khi sửa (v0.6), Hải Đăng được 6,89% ở Gradium và 2,22% trung bình; Ngọc Huyền 7,61% và 2,32%. Bốn bộ còn lại không đổi.
 
 ## Bảng xếp hạng đầy đủ
@@ -45,11 +45,11 @@ Số của model khác lấy từ bảng xếp hạng ngày 23/12/2026. Để ki
 | 4 | [bgub/pokka](https://huggingface.co/bgub/pokka) | 421M | 1,44% |
 | 5 | [bgub/pokka (Mini)](https://huggingface.co/bgub/pokka) | 120M | 1,50% |
 | 6 | [software-mansion/Reverb-TTS](https://huggingface.co/software-mansion/Reverb-TTS) | 297M | 1,59% |
+| ~7 | **VietTiny-TTS v0.7** | **6,8M** | **1,60%** |
 | 7 | [N0t-Harshil/BHOLE](https://huggingface.co/N0t-Harshil/BHOLE) | 5,8M | 1,61% |
 | 8 | [gradium/phonon-31m-en](https://huggingface.co/gradium/phonon-31m-en) | 41M | 1,66% |
 | 9 | [gradium/phonon-13.3m-en](https://huggingface.co/gradium/phonon-13.3m-en) | 16M | 1,66% |
 | 10 | [ConwayResearch/Underdog-Woof](https://huggingface.co/ConwayResearch/Underdog-Woof) | 38M | 1,67% |
-| ~11 | **VietTiny-TTS v0.7** | **6,8M** | **1,74%** |
 | 11 | [gradium/phonon-40m-en](https://huggingface.co/gradium/phonon-40m-en) | 50M | 1,75% |
 | 12 | [hexgrad/Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | 80M | 1,84% |
 | 13 | [sahilmahendrakar/Paradee-8M-v1.3](https://huggingface.co/sahilmahendrakar/Paradee-8M-v1.3) | 8,0M | 1,93% |
@@ -146,7 +146,7 @@ Số của model khác lấy từ bảng xếp hạng ngày 23/12/2026. Để ki
 
 | Model | Dung lượng | Tiếng Việt | Tiếng Anh | UTMOS | Tốc độ |
 |---|---:|---:|---:|---:|---:|
-| **VietTiny-TTS v0.7** (30 giọng) | 7,1 MB | 4,0% | 2,8% | 2,76 | ~70x, CPU |
+| **VietTiny-TTS v0.7** (30 giọng) | 7,1 MB | 4,0% | 2,3% | 2,76 | ~70x, CPU |
 | VietTiny-TTS v0.6.1 (24 giọng) | 6,1 MB | 3,9% | 2,4% | 2,72 | 78x, CPU |
 | VietTiny-TTS v0.5 (24 giọng) | 6,1 MB | 4,0% | 3,8% | 2,85 | 78x, CPU |
 | VieNeu-TTS v3 Turbo (24 giọng) | 336 MB | 4,5% | 6,6% | 2,91 | – |
@@ -164,36 +164,36 @@ Số của model khác lấy từ bảng xếp hạng ngày 23/12/2026. Để ki
 
 | Giọng | ZeroBench | Tiếng Việt | VieNeu Turbo | Tiếng Anh | VieNeu Turbo |
 |---|---:|---:|---:|---:|---:|
-| Trúc Ly | 0,94% | 3,8% | 3,4% | 2,8% | 5,2% |
-| Ngọc Huyền | 1,22% | 3,7% | 3,5% | 2,5% | 5,3% |
-| Hải Đăng | 0,86% | 3,8% | 3,7% | 2,5% | 5,0% |
-| Adam bựa | 0,77% | 3,5% | 3,7% | 2,4% | 4,8% |
-| Thiện Minh | 0,90% | 3,7% | 3,7% | 2,4% | 7,2% |
-| Mai Anh | 1,16% | 3,7% | 3,7% | 2,4% | 6,0% |
-| Thiền Tâm Đức | 0,92% | 4,0% | 5,5% | 2,7% | 4,3% |
-| Minh Đức | 0,72% | 3,8% | 3,2% | 2,7% | 6,1% |
-| Phạm Tuyên | 1,29% | 3,9% | 3,4% | 2,5% | 5,2% |
+| Trúc Ly | 0,94% | 3,8% | 3,4% | 2,3% | 5,2% |
+| Ngọc Huyền | 1,22% | 3,7% | 3,5% | 2,1% | 5,3% |
+| Hải Đăng | 0,86% | 3,8% | 3,7% | 2,2% | 5,0% |
+| Adam bựa | 0,77% | 3,5% | 3,7% | 2,3% | 4,8% |
+| Thiện Minh | 0,90% | 3,7% | 3,7% | 2,2% | 7,2% |
+| Mai Anh | 1,16% | 3,7% | 3,7% | 2,3% | 6,0% |
+| Thiền Tâm Đức | 0,92% | 4,0% | 5,5% | 2,0% | 4,3% |
+| Minh Đức | 0,72% | 3,8% | 3,2% | 2,1% | 6,1% |
+| Phạm Tuyên | 1,29% | 3,9% | 3,4% | 2,4% | 5,2% |
 | Xuân Vĩnh | 0,87% | 3,6% | 4,5% | 2,5% | 6,4% |
 | Thanh Bình | 1,72% | 4,3% | 4,6% | 2,4% | 4,6% |
-| Ngọc Linh | 1,20% | 3,9% | 5,2% | 2,7% | 5,9% |
-| Đoan Trang | 0,98% | 3,9% | 4,6% | 3,0% | 6,1% |
-| Quỳnh Anh | 1,01% | 3,8% | 3,5% | 2,5% | 4,5% |
-| Quốc Tuấn | 0,73% | 3,7% | 3,6% | 2,2% | 4,0% |
-| An Nhiên | 1,30% | 4,1% | – | 3,3% | – |
-| Nhật Minh | 0,56% | 3,7% | – | 2,7% | – |
-| Hoàng Long | 1,17% | 4,3% | – | 3,2% | – |
-| Bảo Ngọc | 1,31% | 3,8% | – | 3,0% | – |
-| Quang Sơn | 1,27% | 4,4% | 6,7% | 3,8% | 10,9% |
-| Ngọc Trân | 1,21% | 4,4% | 5,5% | 3,2% | 8,1% |
-| Thái Sơn | 1,59% | 4,1% | 6,5% | 2,5% | 9,8% |
-| Thục Đoan | 1,14% | 4,1% | 5,2% | 2,7% | 10,0% |
-| Thùy Dung | 1,19% | 4,4% | 5,4% | 3,5% | 13,6% |
-| Minh Triết | 1,03% | 4,5% | 5,6% | 3,4% | 13,2% |
-| Mỹ Duyên | 0,61% | 4,1% | 4,9% | 3,0% | 5,0% |
-| Đức Trí | 0,69% | 3,7% | 3,9% | 2,6% | 4,1% |
+| Ngọc Linh | 1,20% | 3,9% | 5,2% | 2,4% | 5,9% |
+| Đoan Trang | 0,98% | 3,9% | 4,6% | 2,2% | 6,1% |
+| Quỳnh Anh | 1,01% | 3,8% | 3,5% | 2,0% | 4,5% |
+| Quốc Tuấn | 0,73% | 3,7% | 3,6% | 2,0% | 4,0% |
+| An Nhiên | 1,30% | 4,1% | – | 3,0% | – |
+| Nhật Minh | 0,56% | 3,7% | – | 2,5% | – |
+| Hoàng Long | 1,17% | 4,3% | – | 2,5% | – |
+| Bảo Ngọc | 1,31% | 3,8% | – | 2,5% | – |
+| Quang Sơn | 1,27% | 4,4% | 6,7% | 2,7% | 10,9% |
+| Ngọc Trân | 1,21% | 4,4% | 5,5% | 2,3% | 8,1% |
+| Thái Sơn | 1,59% | 4,1% | 6,5% | 2,4% | 9,8% |
+| Thục Đoan | 1,14% | 4,1% | 5,2% | 2,2% | 10,0% |
+| Thùy Dung | 1,19% | 4,4% | 5,4% | 2,5% | 13,6% |
+| Minh Triết | 1,03% | 4,5% | 5,6% | 2,4% | 13,2% |
+| Mỹ Duyên | 0,61% | 4,1% | 4,9% | 2,4% | 5,0% |
+| Đức Trí | 0,69% | 3,7% | 3,9% | 2,3% | 4,1% |
 | Kim Thanh | 1,25% | 3,9% | 3,8% | 2,5% | 4,1% |
-| Tường Vy | 1,62% | 4,1% | – | 2,6% | – |
-| Tuấn Kiệt | 1,13% | 4,2% | – | 3,1% | – |
+| Tường Vy | 1,62% | 4,1% | – | 2,1% | – |
+| Tuấn Kiệt | 1,13% | 4,2% | – | 2,6% | – |
 
 ## Lưu ý
 

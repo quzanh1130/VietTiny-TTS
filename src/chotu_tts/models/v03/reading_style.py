@@ -49,12 +49,13 @@ class Style(nn.Module):
 class SharedRhythm(nn.Module):
     """n rows: every voice, and every voice as it reads English. keys [n, enc_dim] are the first parts of the voice vectors."""
 
-    def __init__(self, style: dict, n: int, enc_dim: int, punct: list[int]) -> None:
+    def __init__(self, style: dict, n: int, enc_dim: int, punct: list[int], marks: list[int]) -> None:
         super().__init__()
         self.net, self.follow = Style(**style), Follow(enc_dim)
-        for name, shape in {"keys": (n, enc_dim), "cond": (n, style["dim"]), "mean": (n,), "loud": (n, 2), "gain": (n, 1)}.items():
+        for name, shape in {"keys": (n, enc_dim), "cond": (n, style["dim"]), "mean": (n,), "loud": (n, 2), "gain": (n, 1), "floor": (n,)}.items():
             self.register_buffer(name, torch.zeros(shape))
         self.register_buffer("punct", torch.tensor(punct))
+        self.register_buffer("silent", torch.tensor([0, SPACE, *punct, *marks]))  # no sound of their own: the floor is not for them
 
     def joints(self, ids: torch.Tensor) -> torch.Tensor:
         """What the phonemes alone tell: 3 at punctuation and edges, 0 unknown. In training, compounds are known too."""
@@ -74,4 +75,6 @@ class SharedRhythm(nn.Module):
         ls = self.loud[k][:, None]
         pr = torch.cat([y[..., 1:4] * self.gain[k][:, None], y[..., 4:] * ls[..., 1:] + ls[..., :1]], -1)
         f = self.follow
-        return f.down(F.gelu(f.up(pr.transpose(1, 2))).transpose(1, 2)), y[..., 0] + self.mean[k][:, None]
+        sound = (ids[..., None] != self.silent).all(-1)
+        length = torch.maximum(y[..., 0] + self.mean[k][:, None], self.floor[k][:, None] * sound)  # log frames
+        return f.down(F.gelu(f.up(pr.transpose(1, 2))).transpose(1, 2)), length

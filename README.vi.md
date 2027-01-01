@@ -101,7 +101,7 @@ Gồm cả 10 model trên [Open TTS Leaderboard](https://huggingface.co/spaces/h
 |---|---:|---:|---:|---:|
 | OmniVoice | 810M | **1,12%** | 3,94% | 4,13% |
 | OmniVoice Vietnamese | 810M | 1,21% | – | – |
-| **VietTiny-TTS v0.7** | **6,8M** | 1,35% | 1,74% | 1,08% |
+| **VietTiny-TTS v0.7** | **6,8M** | 1,35% | 1,60% | 1,08% |
 | VieNeu-TTS v3 Nano | 48M | 1,57% | – | – |
 | Scyllasband | 160M | 1,61% | 2,75% | – |
 | VieNeu-TTS v3 Turbo | 130M | 1,62% | – | – |
@@ -127,7 +127,7 @@ Năm hạng đầu và các model quen thuộc trong 57 model. [Danh sách đầ
 | 3 | Micro-Voca | 2,3M | 1,11% |
 | 4 | Pokka | 421M | 1,44% |
 | 5 | Pokka Mini | 120M | 1,50% |
-| ~11 | **VietTiny-TTS v0.7** | **6,8M** | 1,74% |
+| ~7 | **VietTiny-TTS v0.7** | **6,8M** | 1,60% |
 | 12 | Kokoro | 82M | 1,84% |
 | 22 | IndexTTS 2.5 | 1,7B | 2,72% |
 | 27 | Qwen3-TTS | 1,9B | 2,87% |
@@ -143,7 +143,7 @@ Trên câu FLEURS và VIVOS:
 
 | Model | Dung lượng | Tiếng Việt | Tiếng Anh | Tốc độ trên CPU |
 |---|---:|---:|---:|---:|
-| **VietTiny-TTS v0.7** | **7,1 MB** | 4,0% | 2,8% | **~70x** |
+| **VietTiny-TTS v0.7** | **7,1 MB** | 4,0% | 2,3% | **~70x** |
 | VieNeu-TTS v3 Turbo | 336 MB | 4,5% | 6,6% | – |
 | VieNeu-TTS Nano | 282 MB | **3,5%** | 11,7% | 6,7x |
 | Piper | 63 MB | 5,7% | 2,6% | 34x |
