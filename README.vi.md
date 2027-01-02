@@ -14,7 +14,7 @@ Model đọc tiếng Việt và tiếng Anh siêu nhẹ, chạy offline trên CP
 - **30 giọng** Bắc, Trung, Nam, đọc truyền cảm
 - **Chạy ở đâu cũng được:** Python hoặc ngay trong trình duyệt, không cần mạng hay GPU
 
-https://github.com/user-attachments/assets/9f560e2d-ad6e-49a9-9b32-17b46bb3d527
+https://github.com/user-attachments/assets/ae87ca55-7e6d-4166-8287-e92d5d403462
 
 ### Dự án dùng VietTiny-TTS
 

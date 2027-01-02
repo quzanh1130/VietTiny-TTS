@@ -14,7 +14,7 @@ A tiny Vietnamese and English text-to-speech model that runs offline on CPU.
 - **30 expressive voices** with Northern, Central, and Southern Vietnamese accents
 - **Runs anywhere:** in Python or directly in the browser, with no internet connection or GPU needed
 
-https://github.com/user-attachments/assets/9f560e2d-ad6e-49a9-9b32-17b46bb3d527
+https://github.com/user-attachments/assets/ae87ca55-7e6d-4166-8287-e92d5d403462
 
 ### Built with VietTiny-TTS
 
